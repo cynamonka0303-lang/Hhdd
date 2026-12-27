@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<title>Aparat fot 24</title>
+<meta name="claude:search" content="Interaktywna strona fikcyjnego aparatu fot 24 po polsku. Przewijanie prowadzi kamerę 3D przez dwanaście rozdziałów: korpus, spust, odchylany ekran, obiektyw, kartę pamięci, 121 części wnętrza i matrycę. Można złapać kroplę w locie, zajrzeć do środka obiektywu i obejrzeć aparat z każdej strony.">
+<meta name="description" content="fot 24: aparat, który możesz rozebrać na części samym przewijaniem.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#f35b08">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23ff5a0a'/%3E%3Ccircle cx='16' cy='16' r='9.5' fill='%23071318'/%3E%3Ccircle cx='16' cy='16' r='5.5' fill='%2338d6ee'/%3E%3C/svg%3E">
+<style>/*STYL*/</style>
+</head>
+<body>
+<a class="skok" href="#tresc">Przejdź do treści</a>
+<canvas id="scena" aria-hidden="true"></canvas>
+
+<header class="gora">
+  <a class="logo" href="#aparat" aria-label="fot, na początek">fot</a>
+  <p class="motto">studium<br>widzenia</p>
+  <nav class="menu" aria-label="Główna">
+    <button class="menu-guzik" type="button" id="menu-guzik" aria-expanded="false" aria-controls="menu-lista">Menu</button>
+    <ul id="menu-lista">
+      <li><a href="#aparat">Aparat</a></li>
+      <li><a href="#wnetrze">Wnętrze</a></li>
+      <li><button type="button" id="otworz-dane">Dane techniczne</button></li>
+      <li><button type="button" id="otworz-caly" class="obrys">Cały obraz <svg class="ik"><use href="#i-ukos"/></svg></button></li>
+    </ul>
+  </nav>
+</header>
+
+<nav class="szyna" aria-label="Rozdziały"><ol id="szyna"></ol></nav>
+
+<main id="tresc" tabindex="-1">
+  <section class="rozdz" id="aparat" data-n="Aparat" data-d="1.05">
+    <div class="lewa"><div class="tk"><div class="karta">
+      <p class="nad">fot 24</p>
+      <h1><span class="duzy">Każdy detal.</span> <em>Jedno spojrzenie.</em></h1>
+      <p class="opis">Aparat dla tych, którzy widzą po swojemu. Przewijaj i zobacz, z czego powstaje zdjęcie.</p>
+      <button class="guzik" type="button" data-idz="1">Poznaj aparat <svg class="ik"><use href="#i-dol"/></svg></button>
+      <p class="miara"><strong>24</strong> <span>megapiksele</span></p>
+    </div></div></div>
+  </section>
+
+  <section class="rozdz" id="podpis" data-n="Podpis" data-d="1.1">
+    <div class="lewa"><div class="tk"><div class="karta">
+      <p class="nad">01 / Podpis w świetle</p>
+      <h2><span class="duzy">Podpis.</span> <em>I punkt widzenia.</em></h2>
+      <p class="opis">Pod każdym zdjęciem w gazecie stoi skrót „fot.” i czyjeś nazwisko. Ten aparat wziął od niego nazwę. Nazwisko zostawiamy Tobie.</p>
+      <p class="miara"><strong>fot.</strong> <span>czyli kto to zobaczył</span></p>
+    </div></div></div>
+  </section>
+
+  <section class="rozdz" id="model" data-n="fot 24" data-d="1.05">
+    <div class="lewa"><div class="tk"><div class="karta">
+      <p class="nad">02 / Poznaj fot 24</p>
+      <h2><span class="duzy">Zrobiony</span> <em>do zdjęć.</em></h2>
+      <p class="opis">Spust, dwa pokrętła i kilka przycisków leżą tam, gdzie same kładą się palce. Możesz ustawić wszystko, nie odrywając oka od wizjera.</p>
+      <p class="miara"><strong>640 g</strong> <span>korpus z akumulatorem</span></p>
+    </div></div></div>
+  </section>
+
+  <section class="rozdz" id="spust" data-n="Spust" data-d="1.7">
+    <div class="lewa"><div class="tk"><div class="karta">
+      <p class="nad">03 / Ta chwila należy do Ciebie</p>
+      <h2><span class="duzy">Jeden dotyk.</span> <em>Jedna chwila.</em></h2>
+      <p class="opis">Wciśnij do połowy, a aparat ustawi ostrość i zmierzy światło. Dociśnij do końca, a chwila zostaje.</p>
+      <button class="guzik" type="button" id="pod-spust" aria-pressed="false"><span>Zajrzyj pod spust</span> <svg class="ik"><use href="#i-ukos"/></svg></button>
+      <p class="miara"><strong>5,3</strong> <span>klatki na sekundę</span></p>
+    </div></div>
+    <div class="tw"><div class="widget" id="w-spust">
+      <div class="w-gora"><h3>Złap koronę z kropli.</h3><button class="okragly" type="button" data-reset aria-label="Zacznij od nowa"><svg class="ik"><use href="#i-od-nowa"/></svg></button></div>
+      <div class="kadr" id="plusk-kadr"><canvas width="480" height="200" role="img" aria-label="Kropla farby wpada do kałuży i wyrzuca koronę"></canvas><i class="af"></i><b class="blysk"></b><figure class="odbitka" hidden><canvas width="240" height="150"></canvas></figure></div>
+      <div class="w-dol"><p role="status">Kropla spada co trzy sekundy.</p><button class="guzik maly" type="button" id="b-ostrosc" aria-pressed="false">Do połowy</button><button class="guzik maly pelny" type="button" id="b-zdjecie">Zrób zdjęcie</button></div>
+    </div></div></div>
+  </section>
+
+  <section class="rozdz" id="kat" data-n="Inny kąt" data-d="1.9">
+    <div class="lewa"><div class="tk"><div class="karta">
+      <p class="nad">04 / Zmień punkt widzenia</p>
+      <h2><span class="duzy">Otwórz</span> <em>nowy kąt.</em></h2>
+      <p class="opis">Odchyl ekran i poszukaj innego kadru: znad głowy, z poziomu trawy albo zza rogu.</p>
+      <div class="rzad"><button class="guzik" type="button" id="b-kadr">Zmień kadr <svg class="ik"><use href="#i-ukos"/></svg></button><button class="guzik" type="button" id="b-obrot" aria-pressed="false">Obróć ekran</button></div>
+      <p class="miara"><strong>3,0″</strong> <span>odchylany ekran</span></p>
+    </div></div></div>
+  </section>
+
+  <section class="rozdz" id="optyka" data-n="Optyka" data-d="1.8">
+    <div class="lewa"><div class="tk"><div class="karta">
+      <p class="nad">05 / Idź za światłem</p>
+      <h2><span class="duzy">Zupełnie nowa</span> <em>perspektywa.</em></h2>
+      <p class="opis">Od całej panoramy po szczyt na drugim brzegu. Ty kręcisz pierścieniem, a stabilizator pilnuje, żeby nic nie drgnęło.</p>
+      <button class="guzik" type="button" id="b-srodek" aria-pressed="false"><span>Zajrzyj do środka</span> <svg class="ik"><use href="#i-ukos"/></svg></button>
+      <p class="miara"><strong>18–135</strong> <span>milimetrów w jednym obiektywie</span></p>
+    </div></div>
+    <div class="tw"><div class="widget" id="w-zoom">
+      <div class="w-gora"><h3>Podejdź bliżej, stojąc w miejscu.</h3><button class="okragly" type="button" data-reset aria-label="Wróć do 18 mm"><svg class="ik"><use href="#i-od-nowa"/></svg></button></div>
+      <div class="kadr" id="zoom-kadr"><img alt="Górskie jezioro o świcie, szczyty odbijają się w wodzie" data-foto="jezioro"><i class="ramka"></i></div>
+      <div class="w-dol suwak"><label for="s-zoom">Ogniskowa <output id="o-zoom">18 mm</output></label><input type="range" id="s-zoom" min="0" max="100" value="0" step="1" aria-valuetext="18 milimetrów"></div>
+    </div></div></div>
+  </section>
+
+  <section class="rozdz" id="karta" data-n="Karta" data-d="1.3">
+    <div class="lewa"><div class="tk"><div class="karta">
+      <p class="nad">06 / Zabierz chwilę ze sobą</p>
+      <h2><span class="duzy">Mała karta.</span> <em>Cała historia.</em></h2>
+      <p class="opis">Waży dwa gramy, a mieści mniej więcej 2500 zdjęć. Jedna długa podróż albo cały pierwszy rok dziecka.</p>
+      <button class="guzik" type="button" id="b-karta" aria-pressed="true"><span>Wsuń kartę</span> <svg class="ik"><use href="#i-ukos"/></svg></button>
+      <p class="miara"><strong>SDXC</strong> <span>64 GB</span></p>
+    </div></div></div>
+  </section>
+
+  <section class="rozdz" id="wnetrze" data-n="Wnętrze" data-d="2">
+    <div class="lewa"><div class="tk"><div class="karta">
+      <p class="nad">07 / Piękno w szczegółach</p>
+      <h2><span class="duzy">Niezwykły</span> <em>od środka.</em></h2>
+      <p class="opis">Dotknij dowolnej części, a powie Ci, jak się nazywa i po co tu jest.</p>
+      <button class="guzik" type="button" id="b-lista">Wszystkie części <svg class="ik"><use href="#i-ukos"/></svg></button>
+      <p class="miara"><strong id="ile-czesci">121</strong> <span>części, od soczewki po śrubkę</span></p>
+    </div></div></div>
+  </section>
+
+  <section class="rozdz" id="matryca" data-n="Matryca" data-d="1.9">
+    <div class="lewa"><div class="tk"><div class="karta">
+      <p class="nad">08 / W samym sercu</p>
+      <h2><span class="duzy">Światło staje się</span> <em>obrazem.</em></h2>
+      <p class="opis">Każdy z 24 milionów punktów widzi tylko jeden kolor: czerwony, zielony albo niebieski. Resztę aparat dopowiada, patrząc na sąsiadów.</p>
+      <button class="guzik" type="button" id="b-mozaika" aria-pressed="false"><span>Pokaż punkty na matrycy</span> <svg class="ik"><use href="#i-ukos"/></svg></button>
+      <p class="miara"><strong>24 MP</strong> <span>matryca CMOS</span></p>
+    </div></div>
+    <div class="tw"><div class="widget" id="w-matryca">
+      <div class="w-gora"><h3>Zobacz, jak światło staje się obrazem.</h3><button class="okragly" type="button" data-reset aria-label="Zacznij od nowa"><svg class="ik"><use href="#i-od-nowa"/></svg></button></div>
+      <div class="kadr"><canvas width="288" height="120" role="img" aria-label="Podgląd danych z matrycy: schody i agawa w pełnym słońcu"></canvas></div>
+      <div class="w-dol"><p role="status">Migawka zamknięta, matryca czeka.</p><button class="guzik maly pelny" type="button" id="b-zbierz">Zbierz światło</button><button class="guzik maly" type="button" id="b-obraz" disabled>Pokaż obraz</button></div>
+    </div></div></div>
+  </section>
+
+  <section class="rozdz" id="pamiec" data-n="Pamięć" data-d="1.8">
+    <div class="lewa"><div class="tk"><div class="karta">
+      <p class="nad">09 / Chwile, które zostają</p>
+      <h2><span class="duzy">Ułamek sekundy,</span> <em>który zostaje.</em></h2>
+      <p class="opis">Zdjęcie powstaje w jedną pięćsetną sekundy. Potem czeka na karcie, aż ktoś do niego wróci.</p>
+      <p class="miara"><strong>1/500</strong> <span>sekundy</span></p>
+    </div></div>
+    <div class="tw"><div class="widget" id="w-pamiec">
+      <div class="w-gora"><h3>Prześledź drogę zdjęcia.</h3><button class="okragly" type="button" data-reset aria-label="Zacznij od nowa"><svg class="ik"><use href="#i-od-nowa"/></svg></button></div>
+      <div class="kadr"><canvas width="720" height="300" role="img" aria-label="Skalny łuk nad morzem w kolejnych etapach obróbki"></canvas><i class="pasek"></i></div>
+      <div class="w-dol"><p role="status">Surowe dane prosto z matrycy.</p><button class="guzik maly pelny" type="button" id="b-przetworz">Przetwórz</button><button class="guzik maly" type="button" id="b-zapisz" disabled>Zapisz na karcie</button></div>
+    </div></div></div>
+  </section>
+
+  <section class="rozdz" id="calosc" data-n="Jeden aparat" data-d="1.3">
+    <div class="lewa"><div class="tk"><div class="karta">
+      <p class="nad">10 / Więcej niż suma części</p>
+      <h2><span class="duzy">Wszystkie części.</span> <em>Twój obraz.</em></h2>
+      <p class="opis">Każda warstwa wraca na swoje miejsce. Znów trzymasz jeden aparat, gotowy na to, co za chwilę zobaczysz.</p>
+      <button class="guzik" type="button" data-idz="11">Przewijaj dalej <svg class="ik"><use href="#i-dol"/></svg></button>
+      <p class="miara"><strong>fot</strong> <span>jeden aparat, 121 części</span></p>
+    </div></div></div>
+  </section>
+
+  <section class="rozdz final" id="ty" data-n="Teraz Ty" data-d="2.2">
+    <h2 class="ukryte">fot. Ty</h2>
+    <div class="podpisz"><label for="nazwisko">fot.</label><input id="nazwisko" type="text" maxlength="28" placeholder="Twoje nazwisko" autocomplete="off" spellcheck="false"></div>
+  </section>
+</main>
+
+<div class="hud" aria-hidden="false">
+  <button type="button" class="hud-lewo" id="hud-lewo"><i class="mysz"></i><span>Przewijaj, żeby odkrywać</span></button>
+  <p class="hud-srodek" id="hud-srodek"><b>01 / 12</b> <span>Aparat</span></p>
+  <button type="button" class="hud-prawo" id="hud-prawo"><svg class="ik"><use href="#i-kadr"/></svg><span>Jeszcze raz</span></button>
+</div>
+<div class="postep" aria-hidden="true"><i></i></div>
+<div class="etykieta" id="etykieta" hidden><svg class="ik"><use href="#i-plus"/></svg><p><b></b><span></span></p></div>
+
+<div class="caly" id="caly" role="dialog" aria-modal="true" aria-label="Cały obraz: aparat z każdej strony" hidden>
+  <button type="button" class="guzik" id="zamknij-caly">Zamknij <svg class="ik"><use href="#i-x"/></svg></button>
+  <p class="caly-opis">Przeciągnij, żeby obrócić. Dotknij części, żeby poznać jej nazwę.</p>
+  <div class="caly-dol"><label for="s-rozloz">Złożony</label><input type="range" id="s-rozloz" min="0" max="100" value="0" aria-label="Rozłóż aparat na części"><span aria-hidden="true">Rozłożony</span></div>
+</div>
+
+<dialog class="panel" id="dane" aria-labelledby="dane-t">
+  <div class="panel-gora"><h2 id="dane-t" class="duzy">Dane techniczne</h2><button type="button" class="okragly" data-zamknij aria-label="Zamknij"><svg class="ik"><use href="#i-x"/></svg></button></div>
+  <dl>
+    <div><dt>Matryca</dt><dd>CMOS 24 megapiksele, 22,3 × 14,9 mm</dd></div>
+    <div><dt>Obiektyw</dt><dd>18–135 mm, f/3,5–5,6, stabilizacja, filtr 67 mm</dd></div>
+    <div><dt>Budowa optyczna</dt><dd>9 soczewek w 4 oprawach, przysłona z 7 listków</dd></div>
+    <div><dt>Migawka</dt><dd>od 30 s do 1/8000 s</dd></div>
+    <div><dt>Seria</dt><dd>5,3 klatki na sekundę</dd></div>
+    <div><dt>Czułość</dt><dd>ISO 100–25 600</dd></div>
+    <div><dt>Wizjer</dt><dd>optyczny, z pryzmatem pentagonalnym</dd></div>
+    <div><dt>Ekran</dt><dd>3,0″, odchylany i obracany w dwóch osiach</dd></div>
+    <div><dt>Zapis</dt><dd>RAW i JPEG na karcie SDXC</dd></div>
+    <div><dt>Zasilanie</dt><dd>akumulator 7,2 V, 1865 mAh, około 1000 zdjęć</dd></div>
+    <div><dt>Wymiary</dt><dd>148 × 104 × 88 mm bez obiektywu</dd></div>
+    <div><dt>Waga</dt><dd>640 g z akumulatorem i kartą</dd></div>
+  </dl>
+  <p class="drobne">fot 24 to projekt koncepcyjny i nie da się go kupić. Parametry są przykładowe, a zdjęcia na tej stronie to rendery 3D zrobione specjalnie dla niej.</p>
+</dialog>
+
+<dialog class="panel" id="lista" aria-labelledby="lista-t">
+  <div class="panel-gora"><h2 id="lista-t" class="duzy">Wszystkie części</h2><button type="button" class="okragly" data-zamknij aria-label="Zamknij"><svg class="ik"><use href="#i-x"/></svg></button></div>
+  <p class="drobne">Wybierz część, a podświetlimy ją w aparacie.</p>
+  <div id="lista-tresc"></div>
+</dialog>
+
+<div id="intro"><canvas></canvas><i class="kropka"></i><button type="button" id="pomin" hidden>Pomiń intro</button></div>
+<noscript><style>#intro{display:none}</style></noscript>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+  <symbol id="i-ukos" viewBox="0 0 16 16"><path d="M4 12 12 4M5.5 4H12v6.5"/></symbol>
+  <symbol id="i-dol" viewBox="0 0 16 16"><path d="M8 2.5v11M3.8 9.4 8 13.5l4.2-4.1"/></symbol>
+  <symbol id="i-plus" viewBox="0 0 16 16"><path d="M8 3v10M3 8h10"/></symbol>
+  <symbol id="i-x" viewBox="0 0 16 16"><path d="m4 4 8 8M12 4l-8 8"/></symbol>
+  <symbol id="i-od-nowa" viewBox="0 0 16 16"><path d="M13 8a5 5 0 1 1-1.6-3.7M13 2v3h-3"/></symbol>
+  <symbol id="i-kadr" viewBox="0 0 16 16"><path d="M2.5 5.5v-3h3M10.5 2.5h3v3M13.5 10.5v3h-3M5.5 13.5h-3v-3"/></symbol>
+</defs></svg>
+<script>/*SKRYPT*/</script>
+</body>
+</html>
