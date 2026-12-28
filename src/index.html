@@ -18,7 +18,7 @@
   <a class="logo" href="#aparat" aria-label="fot, na początek">fot</a>
   <p class="motto">studium<br>widzenia</p>
   <nav class="menu" aria-label="Główna">
-    <button class="menu-guzik" type="button" id="menu-guzik" aria-expanded="false" aria-controls="menu-lista">Menu</button>
+    <div id="spis"></div>
     <ul id="menu-lista">
       <li><a href="#aparat">Aparat</a></li>
       <li><a href="#wnetrze">Wnętrze</a></li>
@@ -36,7 +36,7 @@
       <p class="nad">fot 24</p>
       <h1><span class="duzy">Każdy detal.</span> <em>Jedno spojrzenie.</em></h1>
       <p class="opis">Aparat dla tych, którzy widzą po swojemu. Przewijaj i zobacz, z czego powstaje zdjęcie.</p>
-      <button class="guzik" type="button" data-idz="1">Poznaj aparat <svg class="ik"><use href="#i-dol"/></svg></button>
+      <button class="guzik" type="button" data-idz="1"><span>Poznaj aparat</span> <svg class="ik"><use href="#i-dol"/></svg></button>
       <p class="miara"><strong>24</strong> <span>megapiksele</span></p>
     </div></div></div>
   </section>
@@ -160,7 +160,7 @@
 
   <section class="rozdz final" id="ty" data-n="Teraz Ty" data-d="2.2">
     <h2 class="ukryte">fot. Ty</h2>
-    <div class="podpisz"><label for="nazwisko">fot.</label><input id="nazwisko" type="text" maxlength="28" placeholder="Twoje nazwisko" autocomplete="off" spellcheck="false"></div>
+    <div class="podpisz"><label for="nazwisko">fot.</label><input id="nazwisko" type="text" maxlength="28" placeholder="Twoje nazwisko" autocomplete="off" spellcheck="false" enterkeyhint="done"><p class="podpis-stan" role="status"></p></div>
   </section>
 </main>
 
@@ -170,6 +170,8 @@
   <button type="button" class="hud-prawo" id="hud-prawo"><svg class="ik"><use href="#i-kadr"/></svg><span>Jeszcze raz</span></button>
 </div>
 <div class="postep" aria-hidden="true"><i></i></div>
+<i class="cel" id="cel" hidden></i>
+<figure class="z-podpisem" id="odbitka" hidden><img alt=""></figure>
 <div class="etykieta" id="etykieta" hidden><svg class="ik"><use href="#i-plus"/></svg><p><b></b><span></span></p></div>
 
 <div class="caly" id="caly" role="dialog" aria-modal="true" aria-label="Cały obraz: aparat z każdej strony" hidden>
@@ -178,7 +180,7 @@
   <div class="caly-dol"><label for="s-rozloz">Złożony</label><input type="range" id="s-rozloz" min="0" max="100" value="0" aria-label="Rozłóż aparat na części"><span aria-hidden="true">Rozłożony</span></div>
 </div>
 
-<dialog class="panel" id="dane" aria-labelledby="dane-t">
+<dialog class="panel" id="dane" data-lenis-prevent aria-labelledby="dane-t">
   <div class="panel-gora"><h2 id="dane-t" class="duzy">Dane techniczne</h2><button type="button" class="okragly" data-zamknij aria-label="Zamknij"><svg class="ik"><use href="#i-x"/></svg></button></div>
   <dl>
     <div><dt>Matryca</dt><dd>CMOS 24 megapiksele, 22,3 × 14,9 mm</dd></div>
@@ -197,7 +199,7 @@
   <p class="drobne">fot 24 to projekt koncepcyjny i nie da się go kupić. Parametry są przykładowe, a zdjęcia na tej stronie to rendery 3D zrobione specjalnie dla niej.</p>
 </dialog>
 
-<dialog class="panel" id="lista" aria-labelledby="lista-t">
+<dialog class="panel" id="lista" data-lenis-prevent aria-labelledby="lista-t">
   <div class="panel-gora"><h2 id="lista-t" class="duzy">Wszystkie części</h2><button type="button" class="okragly" data-zamknij aria-label="Zamknij"><svg class="ik"><use href="#i-x"/></svg></button></div>
   <p class="drobne">Wybierz część, a podświetlimy ją w aparacie.</p>
   <div id="lista-tresc"></div>

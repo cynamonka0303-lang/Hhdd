@@ -1,4 +1,4 @@
-import Lenis from 'lenis';
+import 'lenis/dist/lenis.css'; import Lenis from 'lenis'; import { gsap } from 'gsap'; import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { Quaternion, Vector3, CanvasTexture, Texture, SRGBColorSpace, NoColorSpace, LinearFilter } from 'three';
 import { Aparat } from './aparat.js';
 import { Tlo, Slowo } from './tlo.js';
@@ -6,9 +6,11 @@ import { rozpakuj, bajty } from './model.js';
 import { rozklad, nazwa, grupa } from './czesci.js';
 import { sceny } from './sceny.js';
 import { widgety } from './widgety.js';
+import { podpis as podpisFinalu } from './podpis.js';
 import { Intro } from './intro.js';
 import { plotno } from './tekstury.js';
-import MODEL from './assets/aparat.fot'; import LUK from './assets/luk.webp'; import JEZIORO from './assets/jezioro.webp'; import SCHODY from './assets/schody.webp'; import KWIAT from './assets/kwiat.webp'; import PLUSK from './assets/plusk.webp'; import PLAKAT from './assets/plakat.webp';
+import { osadz, ustaw } from './wyspy.jsx'; import { Ruch, kop, swiatlo, cel, faza } from './ruch.js';
+import MODEL from './assets/aparat.fot'; import LUK from './assets/luk.webp'; import KADR from './assets/luk-kadr.webp'; import JEZIORO from './assets/jezioro.webp'; import SCHODY from './assets/schody.webp'; import KWIAT from './assets/kwiat.webp'; import PLUSK from './assets/plusk.webp'; import PLAKAT from './assets/plakat.webp';
 
 const $ = (s, o = document) => o.querySelector(s), $$ = (s, o = document) => [...o.querySelectorAll(s)], html = document.documentElement;
 const zac = (x, a = 0, b = 1) => x < a ? a : x > b ? b : x, mix = (a, b, x) => a + (b - a) * x, gl = (a, b, x) => { x = zac((x - a) / (b - a)); return x * x * (3 - 2 * x); }, wyj = x => 1 - (1 - x) ** 3, RAD = Math.PI / 180;
@@ -18,7 +20,7 @@ const FOTO = { luk: LUK, jezioro: JEZIORO, schody: SCHODY, kwiat: KWIAT }, obraz
 const wczytaj = src => new Promise((ok, zle) => { const i = new Image(); i.onload = () => ok(i); i.onerror = zle; i.src = src; });
 const pauza = () => new Promise(r => setTimeout(r, 0));
 
-let A, tlo, slowa = {}, lit = [], uklad = null, os = null, lenis = null, t = 0, tCel = 0, akt = -1, czas = 0, bezczynny = 0, model, roz, przygotowane = false;
+let A, tlo, slowa = {}, lit = [], uklad = null, os = null, lenis = null, ruch = null, odbitka = null, t = 0, tCel = 0, akt = -1, czas = 0, bezczynny = 0, model, roz, przygotowane = false;
 const ui = { zoom: 0, srodek: 0, pod: 0, karta: 1, moz: 0, obrot: 0, press: 0, wolny: 0, rozloz: 0, wyb: -1, jasnosc: 0, mx: 0, my: 0 }, pl = { ...ui }; // cele i wartości płynne
 const wej = { v: 1, start: 0 }, skok = { od: null, v: 1 }, wol = { y: -32, p: 10, vy: 0, vp: 0, z: 1, zc: 1, lap: false };
 
@@ -27,7 +29,7 @@ const probka = document.createElement('i'); probka.style.cssText = 'position:fix
 function mierz(sila) {
   const W = html.clientWidth, SH = probka.offsetHeight || innerHeight, H = Math.max(SH, $('#scena').clientHeight), pion = W < 760 || W / SH < .92;
   if (!sila && uklad && uklad.W === W && Math.abs(uklad.SH - SH) < 2 && Math.abs(uklad.H - H) < 2) return; const bylo = uklad ? t : null;
-  html.classList.toggle('pion', pion); html.style.setProperty('--sh', SH); const S = [], E = [], KH = [], gora = Math.round(.147 * SH);
+  ruch.rozbierz(); html.classList.toggle('pion', pion); html.style.setProperty('--sh', SH); const S = [], E = [], KH = [], gora = Math.round(.147 * SH);
   sekcje.forEach((s, i) => {
     const d = +s.dataset.d, L = $('.lewa', s), tk = $('.tk', s), tw = $('.tw', s); if (!L) { s.style.height = (d + 1) * SH + 'px'; return; }
     const k = tk.firstElementChild, w = tw?.firstElementChild; [s, L, tk, tw].forEach(e => e && (e.style.cssText = '')); k.style.removeProperty('--gt'); w?.style.removeProperty('--gt');
@@ -41,8 +43,9 @@ function mierz(sila) {
   });
   S[0] = 0; uklad = { W, SH, H, pion, S, E, KH }; html.style.setProperty('--kh', KH[0]);
   if (A) { A.rozmiar(W, H, pion ? 30 : 32); tlo.u.uW.value.set(W, H); if (przygotowane) { napisy(); osCzasu(); } }
-  if (bylo !== null && !sila) { scrollTo(0, naY(bylo)); t = tCel = bylo; }
+  if (bylo !== null && !sila) { przeskocz(naY(bylo)); t = tCel = bylo; } ustaw({ pion }); ruch.przebuduj(uklad);
 }
+function przeskocz(y) { if (lenis) { lenis.resize(); lenis.scrollTo(y, { immediate: true, force: true }); } else scrollTo({ top: y, behavior: 'instant' }); }
 const naT = y => { const { S, E } = uklad; for (let i = OST; i >= 0; i--) { if (y >= E[i]) return i === OST ? i + .6 : i + .6 + .4 * zac((y - E[i]) / (S[i + 1] - E[i])); if (y >= S[i]) return i + .6 * (y - S[i]) / Math.max(1, E[i] - S[i]); } return 0; };
 const naY = v => { const { S, E } = uklad, i = Math.min(OST, Math.floor(v)), u = v - i; return u <= .6 ? mix(S[i], E[i], u / .6) : mix(E[i], S[i + 1] ?? E[i], (u - .6) / .4); };
 const pole = i => { const { W, SH, KH, pion } = uklad; if (!pion) return { x: .43 * W, y: .13 * SH, w: .50 * W, h: .74 * SH }; const y = 70, h = Math.max(190, SH - (KH[i] || 300) - 12 - 16 - y); return { x: 12, y, w: W - 24, h }; };
@@ -78,7 +81,7 @@ function podgladLV(n) {
   const [ax, ay] = { luk: [540, 330], jezioro: [610, 170], kwiat: [410, 130], schody: [290, 380] }[n]; x.strokeStyle = '#8df4ff'; x.lineWidth = 5; const r = 62, k = 22; for (const [sx, sy] of [[-1, -1], [1, -1], [1, 1], [-1, 1]]) { x.beginPath(); x.moveTo(ax + sx * r, ay + sy * (r - k)); x.lineTo(ax + sx * r, ay + sy * r); x.lineTo(ax + sx * (r - k), ay + sy * r); x.stroke(); }
   const tx = new CanvasTexture(c); tx.colorSpace = SRGBColorSpace; tx.anisotropy = 4; return tx;
 }
-const lvAnim = { v: 1 };
+const lvAnim = { v: 1 }, TRASA = [[.46, .74], [.63, .52, 1.3, .5], [.52, .27, 1.2, .1], [.243, .172, 1.5, .1]]; // droga lupy po zdjęciu: morze, skała, a na szczycie ktoś stoi
 function kadr(n) { lvN = (n + LV.length) % LV.length; A.u.uEkA.value = A.u.uEkB.value; A.u.uEkB.value = lvTex[LV[lvN]]; lvAnim.v = 0; const d = DANELV[LV[lvN]]; A.lcd.rysuj({ czas: d[0], f: d[1], iso: d[2] }); budz(); }
 
 /* ───────── ruch części ───────── */
@@ -89,7 +92,7 @@ let opis = [];
 function przygotujCzesci() {
   roz = rozklad(model.parts); klucze = sceny(Object.fromEntries(['sensor', 'sd_card'].map(n => { const p = model.byName[n], r = roz[p.id]; return [n, p.loc.map((v, k) => v + p.c[k] + r.A[k])]; })));
   opis = model.parts.map((p, i) => ({ p, r: roz[i], loc: new Vector3(...p.loc), A: new Vector3(...roz[i].A), B: new Vector3(...roz[i].B), os: new Vector3(...roz[i].os).normalize(), pod: Object.entries(POD).find(([k]) => p.name.startsWith(k))?.[1] || 0, ciac: CIETE.test(p.name), szklo: p.prims.some(q => q[1] >= 2) && !/^lens_g/.test(p.name), gleb: A.gleb.includes(i), wys: /^(inner_tube|name_ring|lens_g1|cell_1)/.test(p.name) ? 34 : p.name === 'lens_g2' ? 26 : 0 }));
-  $('#ile-czesci').textContent = model.parts.filter(p => nazwa(p.name)).length;
+  ustaw({ czesci: model.parts.filter(p => nazwa(p.name)).length });
 }
 function czesci(z, o) { // z: stan sceny, o: dodatki z przycisków
   const { e1, e2 } = z, ro = e1 > .002 || e2 > .002, pod = o.pod, cie = o.srodek;
@@ -107,7 +110,7 @@ function czesci(z, o) { // z: stan sceny, o: dodatki z przycisków
     else if (n === 'shutter_button') s.p.addScaledVector(DN, -1.5 * o.press);
     else if (n === 'main_mirror' || n === 'sub_mirror') { if (o.press > .9 && !ro) s.p.y += 0; }
     if (cie > .001 && c.ciac) s.tnij = 1; if (z.tarcza < 115) { s.tnij = 1; if (c.szklo) s.s = 0; }
-    if (i === ui.wyb) s.blask = .30 + .16 * Math.sin(czas * 3.2);
+    if (i === ui.wyb) s.blask = .30 + .16 * Math.sin(czas * 3.2); else if (n === 'sd_card' && swiatlo.v > .001) s.blask = swiatlo.v;
   }
   for (let i = 0; i < opis.length; i++) { const c = opis[i]; if (c.p.parent < 0) continue; const r = A.stan[c.p.parent], s = A.stan[i], pr = opis[c.p.parent]; s.q.copy(r.q); s.p.copy(c.loc).sub(pr.loc).applyQuaternion(r.q).multiplyScalar(r.s).add(r.p); s.s = r.s; s.ao = r.ao; s.blask = r.blask; s.tnij = r.tnij; }
 }
@@ -123,16 +126,16 @@ function traf(x, y) {
   }
   while (kt >= 0 && opis[kt].p.parent >= 0) kt = opis[kt].p.parent; return kt;
 }
-function wybierz(i) { ui.wyb = i; const e = nazwa(model.parts[i]?.name || ''); if (i >= 0 && e) { $('#etykieta b').textContent = e[0]; $('#etykieta span').textContent = e[1] || ''; } budz(); }
+function wybierz(i) { ui.wyb = i; const e = nazwa(model.parts[i]?.name || ''); if (i >= 0 && e) { $('#etykieta b').textContent = e[0]; $('#etykieta span').textContent = e[1] || ''; ruch.celuj(); } budz(); }
 
 /* ───────── klatka ───────── */
 const etyk = $('#etykieta'), E3 = new Vector3(); let etX = 0, etY = 0, etStan = '';
 const budz = () => { bezczynny = 0; }, obec = i => zac(1 - Math.max(i - .12 - t, t - i - .66, 0) / .22);
 let ost = 0, sr = 16, licz = 0, pierwsza = true, wstrzymaj = false;
-function klatka(teraz) {
-  requestAnimationFrame(klatka); if (document.hidden || wstrzymaj) { ost = teraz; return; } const surowy = teraz - ost, dt = Math.min(.05, surowy / 1000); ost = teraz; lenis?.raf(teraz);
+function klatka() { // jeden zegar dla wszystkiego: GSAP liczy swoje animacje, potem Lenis przewija, a na końcu rysuje kamera
+  const teraz = document.timeline?.currentTime ?? performance.now(); if (document.hidden || wstrzymaj) { ost = teraz; return; } const surowy = teraz - ost, dt = Math.min(.05, surowy / 1000); ost = teraz; lenis?.raf(teraz);
   const y = scrollY; tCel = naT(y); const dt2 = Math.abs(tCel - t);
-  if (cicho.matches) { const i = Math.min(OST, Math.floor(tCel + .35)); t = i === OST ? 11.58 : i + (i === 7 ? .3 : .45); } else t += (tCel - t) * (1 - Math.exp(-dt * (lenis ? 13 : 10.5))); if (dt2 < 1e-5) t = tCel; else budz();
+  if (cicho.matches) { const i = Math.min(OST, Math.floor(tCel + .35)); t = i === OST ? 11.58 : i + (i === 7 ? .3 : .45); } else t += (tCel - t) * (1 - Math.exp(-dt * (dotyk ? 10.5 : 13))); if (dt2 < 1e-5) t = tCel; else budz();
   hud(y); if (!A || !przygotowane) return; bezczynny += dt; if (bezczynny > 40 && wej.v >= 1 && !pierwsza) return; pierwsza = false; const zyje = cicho.matches ? 0 : zac((40 - bezczynny) / 6); czas += dt * zyje;
   for (const [k, v] of Object.entries({ zoom: 7, srodek: 4.5, pod: 4.5, karta: 6, moz: 4, obrot: 5, press: 26, wolny: 4.5, rozloz: 7, mx: 3, my: 3 })) pl[k] += (ui[k] - pl[k]) * (cicho.matches ? 1 : 1 - Math.exp(-dt * v)); // wartości dążą do celu
   rysuj(dt, y, zyje); adaptuj(surowy);
@@ -141,7 +144,7 @@ function rysuj(dt, y, zyje = 0) {
   const { W, H, SH, pion } = uklad, z = poza(t), w5 = obec(5), w3 = obec(3), w4 = obec(4), w6 = obec(6), w8 = obec(8); if (wej.start) wej.v = zac((performance.now() - wej.start) / 1700);
   const e = 1 - wyj(wyj(wej.v)); if (e > 0) { z.ky -= 88 * e; z.kp += 10 * e; z.s += Math.log(1 - .35 * e); z.y += .34 * SH * e; budz(); }
   const dod = { zoom: Math.max(pl.zoom * w5, 0), srodek: pl.srodek * w5, pod: pl.pod * w3, karta: z.karta * (w6 > 0 ? mix(1, pl.karta, w6) : 1), press: pl.press, obrot: pl.obrot * w4 };
-  z.s -= Math.log(1 + .55 * dod.pod); z.y += dod.pod * .10 * SH; z.s += Math.log(1 + 1.15 * pl.moz * w8); z.ky = mix(z.ky, -10, pl.moz * w8 * .8); z.kp = mix(z.kp, 4, pl.moz * w8 * .8); if (dod.srodek > 0) { z.ky = mix(z.ky, -62, dod.srodek * .85); z.s += .10 * dod.srodek; } z.fz += 15 * dod.zoom; z.s -= .16 * dod.zoom;
+  z.s += kop.s; z.kp += kop.kp; z.y += kop.y; z.s -= Math.log(1 + .55 * dod.pod); z.y += dod.pod * .10 * SH; z.s += Math.log(1 + 1.15 * pl.moz * w8); z.ky = mix(z.ky, -10, pl.moz * w8 * .8); z.kp = mix(z.kp, 4, pl.moz * w8 * .8); if (dod.srodek > 0) { z.ky = mix(z.ky, -62, dod.srodek * .85); z.s += .10 * dod.srodek; } z.fz += 15 * dod.zoom; z.s -= .16 * dod.zoom;
   if (skok.v < 1) { skok.v = Math.min(1, skok.v + dt / 1.15); const k = gl(0, 1, wyj(skok.v) * .5 + skok.v * .5); for (const c of KAN) z[c] = mix(skok.od[c], z[c], k); budz(); } skok.teraz = { ...z };
   const wo = pl.wolny; if (wo > .001) { // wolny widok
     if (!wol.lap) { wol.y += wol.vy * dt + (Math.abs(wol.vy) < 2 && !cicho.matches ? 7 * dt : 0); wol.p = zac(wol.p + wol.vp * dt, -70, 80); wol.vy *= Math.exp(-dt * 2.4); wol.vp *= Math.exp(-dt * 3.4); } wol.z += (wol.zc - wol.z) * (1 - Math.exp(-dt * 8)); const k = wo * wo * (3 - 2 * wo), r = pl.rozloz, sk = Math.min(W * (pion ? .92 : .84) / mix(225, pion ? 430 : 560, r), SH * .58 / mix(165, 400, r)) * wol.z;
@@ -149,56 +152,57 @@ function rysuj(dt, y, zyje = 0) {
   const lz = zyje * (z.tarcza < 115 ? .15 : 1), my = pl.my * lz, mx = pl.mx * lz; z.ky += Math.sin(czas * .55) * 1.5 * lz + mx * 3.2; z.kp += Math.sin(czas * .43 + 1) * .8 * lz + my * 2.2; z.y += Math.sin(czas * .8) * SH * .0035 * lz;
   czesci(z, dod); Q.setFromAxisAngle(OZ, z.kr * RAD).multiply(Q1.setFromAxisAngle(OX, z.kp * RAD)).multiply(Q2.setFromAxisAngle(OY, z.ky * RAD)); const skala = Math.exp(z.s); A.ustaw(Q, [z.fx, z.fy, z.fz], z.x, z.y, skala);
   // tło, słowa, litery
-  const wF = zac((t - 10.6) / .5), G = tlo.u; G.uG.value.set(mix(z.x / W, .62, .25), mix(z.y / H, .36, .35), pion ? .42 : .56, mix(.62, 1, gl(3.2, 5, t)) * mix(1, .85, wF)); G.uC.value = czas; G.uJ.value = 0;
+  const wF = zac((t - 10.6) / .5), G = tlo.u; G.uG.value.set(mix(z.x / W, .62, .25), mix(z.y / H, .36, .35), pion ? .42 : .56, mix(.62, 1, gl(3.2, 5, t)) * mix(1, .85, wF)); G.uC.value = czas; G.uJ.value = kop.j;
   for (const [i, id] of SLOWA) { const s = slowa[id]; let wx; if (i === 0) wx = wej.v < 1 ? wyj(zac(wej.v * 1.7 - .35)) : 1; else wx = wyj(gl(i - .30, i + .02, t)); const gy = Math.max(0, y - uklad.E[i]) + (skok.v < 1 && akt !== i ? 0 : 0), vis = wx > 0 && t < i + 1 && pl.wolny < .98 && gy < SH * .5; s.m.visible = vis; if (vis) { s.u.uA.value = (1 - pl.wolny) * (cicho.matches ? 1 : gl(0, .25, wx)); s.poloz(s.x0 - (1 - wx) * (s.sw + s.x0 * (pion ? 1 : .55)), s.y0 - gy, W, H); } }
   const l = z.litery * (1 - pl.wolny); for (let i = 0; i < 2; i++) { const s = lit[i]; s.m.visible = l > .001 && t > 10.9; if (!s.m.visible) continue; const c = fin.x / W * 2 - 1, r = (mix(fin.d * .47, fin.szer * .75, wyj(l))) / W * 2; s.u.uK.value.set(i ? c : c - r, i ? c + r : c, 0, 0); }
-  A.u.uWipe.value.x = z.tarcza < 115 ? z.tarcza : 999; A.u.uCut.value.y = dod.srodek * 2.25; A.u.uCut.value.x = -.62; const mz = pl.moz * w8 * (1 - pl.wolny); A.u.uMat.value.set(gl(0, .7, mz), gl(.35, 1, zac(fazaMoz * mz)), 0, 0);
+  A.u.uWipe.value.x = z.tarcza < 115 ? z.tarcza : 999; A.u.uCut.value.y = dod.srodek * 2.25; A.u.uCut.value.x = -.62; const mz = pl.moz * w8 * (1 - pl.wolny); A.u.uMat.value.set(gl(0, .7, mz), gl(.35, 1, zac(faza.moz * mz)), 0, 0);
   // ekran aparatu
   if (lvAnim.v < 1) { lvAnim.v = Math.min(1, lvAnim.v + dt / .45); budz(); } const mat = t > 7.3 && t < 9.4; if (mat !== lvAnim.mat) { lvAnim.mat = mat; A.u.uEkA.value = mat ? foto.schody : lvTex[LV[lvN]]; if (!mat) A.u.uEkB.value = lvTex[LV[lvN]]; } A.u.uEk.value.set(mat ? 0 : lvAnim.v, 1.15 * z.ekran, 0, 0);
   if (ui.wyb >= 0 && !(obec(7) > .2 || ui.wolny)) wybierz(-1);
   A.rysuj({ wnetrze: z.e1 > .002 || z.e2 > .002 || dod.srodek > .002 || dod.pod > .002, ciecie: dod.srodek > .002 || z.tarcza < 115 }); podpis(dt, z);
 }
-let fazaMoz = 0;
-function podpis(dt, z) { // podpis przy aparacie
-  const { W, SH, pion } = uklad; let cel = null, x, yy; if (ui.wyb >= 0) { cel = 'c' + ui.wyb; const c = opis[ui.wyb], s = A.stan[ui.wyb]; V1.set(...c.p.c).applyQuaternion(s.q).add(s.p); A.rzut(V1, E3); x = E3.x; yy = E3.y + 34; } else if (ui.wolny) cel = null;
-  else if (t < .4 && wej.v > .8 && !pion) { cel = 'start'; A.rzut([0, -43, 40], E3); x = z.x; yy = Math.min(SH - 150, E3.y + 74); } else if (obec(7) > .9 && !pion) { cel = 'blisko'; x = W * .69; yy = SH * .76; }
-  if (cel !== etStan) { etStan = cel; if (cel === 'start') { $('#etykieta b').textContent = 'fot 24'; $('#etykieta span').textContent = '18–135 mm, f/3,5–5,6'; } else if (cel === 'blisko') { $('#etykieta b').textContent = 'Przyjrzyj się bliżej'; $('#etykieta span').textContent = 'Dotknij dowolnej części'; } etyk.hidden = !cel; if (cel) { etX = x; etY = yy; if (!cicho.matches) etyk.animate([{ opacity: 0 }, { opacity: 1 }], 260); } }
-  if (cel) { const k = 1 - Math.exp(-dt * 14); etX += (x - etX) * k; etY += (yy - etY) * k; const w = etyk.offsetWidth, h = etyk.offsetHeight; etyk.style.transform = `translate(${zac(etX - w / 2, 10, W - w - 10).toFixed(1)}px,${zac(etY, 60, SH - h - 8).toFixed(1)}px)`; }
+const ramka = $('#cel');
+function podpis(dt, z) { // podpis przy aparacie i ramka ostrości na wybranej części
+  const { W, SH, pion } = uklad; let co = null, x, yy; if (ui.wyb >= 0) { co = 'c' + ui.wyb; const c = opis[ui.wyb], s = A.stan[ui.wyb]; V1.set(...c.p.c).applyQuaternion(s.q).add(s.p); A.rzut(V1, E3); const r = zac(c.p.r * s.s * A.h / (2 * A.tan * E3.z) * 1.08, 20, .36 * Math.min(W, SH)); x = E3.x; yy = Math.min(E3.y + r + 14, SH - (pion && !ui.wolny ? (uklad.KH[akt] || 0) + 84 : 96)); ramka.style.cssText = `width:${(2 * r).toFixed(1)}px;height:${(2 * r).toFixed(1)}px;opacity:${zac(cel.a).toFixed(3)};transform:translate(${(x - r).toFixed(1)}px,${(E3.y - r).toFixed(1)}px) scale(${cel.k.toFixed(3)})`; } else if (ui.wolny) co = null;
+  else if (t < .4 && wej.v > .8 && !pion) { co = 'start'; A.rzut([0, -43, 40], E3); x = z.x; yy = Math.min(SH - 150, E3.y + 74); } else if (obec(7) > .9 && !pion) { co = 'blisko'; x = W * .69; yy = SH * .76; }
+  ramka.hidden = ui.wyb < 0; if (co !== etStan) { etStan = co; if (co === 'start') { $('#etykieta b').textContent = 'fot 24'; $('#etykieta span').textContent = '18–135 mm, f/3,5–5,6'; } else if (co === 'blisko') { $('#etykieta b').textContent = 'Przyjrzyj się bliżej'; $('#etykieta span').textContent = 'Dotknij dowolnej części'; } etyk.hidden = !co; if (co) { etX = x; etY = yy; if (!cicho.matches) etyk.animate([{ opacity: 0 }, { opacity: 1 }], 260); } }
+  if (co) { const k = 1 - Math.exp(-dt * 14); etX += (x - etX) * k; etY += (yy - etY) * k; const w = etyk.offsetWidth, h = etyk.offsetHeight; etyk.style.transform = `translate(${zac(etX - w / 2, 10, W - w - 10).toFixed(1)}px,${zac(etY, 60, SH - h - 8).toFixed(1)}px)`; }
 }
 function adaptuj(ms) { if (ms > 250 || wej.v < 1) return; sr += (ms - sr) * .06; if (++licz > 50 && sr > 27 && A.dpr > 1) { A.dpr = Math.max(1, A.dpr * .8); A.rozmiar(uklad.W, uklad.H, uklad.pion ? 30 : 32); licz = 0; sr = 18; } }
 
 /* ───────── wskaźniki ───────── */
-const pasek = $('.postep i'), srodek = $('#hud-srodek'), lewo = $('#hud-lewo'); let kropki = [], zakr = null, podpisz = $('.podpisz');
+const pasek = $('.postep i'), lewo = $('#hud-lewo'), podpisz = $('.podpisz'), LEWE = sekcje.map(s => $('.lewa', s)), KARTY = sekcje.map(s => $$('.tk>*,.tw>*', s)), obok = f => { for (let i = akt - 1; i <= akt + 1; i++) if (LEWE[i]) f(i); }; let kropki = [], stany = {};
+const stan = (k, v) => { if (stany[k] === v) return false; stany[k] = v; html.classList.toggle(k, v); return true; };
 function hud(y) {
   const { SH, pion } = uklad, n = Math.min(OST, Math.floor(tCel + .32)); pasek.style.transform = `scaleX(${zac(y / Math.max(1, uklad.E[OST])).toFixed(4)})`;
-  if (n !== akt) { akt = n; srodek.innerHTML = `<b>${String(n + 1).padStart(2, '0')} / ${OST + 1}</b> <span>${NAZWY[n]}</span>`; kropki.forEach((k, i) => i === n ? k.setAttribute('aria-current', 'step') : k.removeAttribute('aria-current')); html.classList.toggle('ostatni', n === OST); lewo.querySelector('span').textContent = n === OST ? 'Wróć na początek' : 'Przewijaj, żeby odkrywać'; if (pion) html.style.setProperty('--kh', uklad.KH[n] || 300); }
-  const zk = !pion && sekcje.some(s => { const L = $('.lewa', s); if (!L) return false; const r = L.getBoundingClientRect(); return r.bottom > SH - 92 && r.top < SH; }); if (zk !== zakr) { zakr = zk; html.classList.toggle('zakryte', zk); }
-  { const p = tCel > 11.42; podpisz.classList.toggle('tak', p); html.classList.toggle('koniec', p); }
-  { const r = !pion && sekcje.some(s => { const L = $('.lewa', s); if (!L) return false; const q = L.getBoundingClientRect(); return q.top < SH * .1 && q.bottom > 20; }); html.classList.toggle('nadlogo', r); }
-  if (pion) for (const k of $$('.tk>*,.tw>*')) { const r = k.getBoundingClientRect(), gt = parseFloat(k.style.getPropertyValue('--gt')), o = r.top < gt - 1 ? zac(1 - (gt - r.top - 30) / 130) : 1; if (k._o !== o) { k._o = o; k.style.opacity = o; k.style.visibility = o < .02 ? 'hidden' : ''; } }
+  if (n !== akt) { akt = n; ustaw({ akt: n }); kropki.forEach((k, i) => i === n ? k.setAttribute('aria-current', 'step') : k.removeAttribute('aria-current')); stan('ostatni', n === OST); if (pion) html.style.setProperty('--kh', uklad.KH[n] || 300); }
+  let zakryte = false, nadlogo = false; if (!pion) obok(i => { const r = LEWE[i].getBoundingClientRect(); if (r.bottom > SH - 92 && r.top < SH) zakryte = true; if (r.top < SH * .1 && r.bottom > 20) nadlogo = true; }); stan('zakryte', zakryte); stan('nadlogo', nadlogo);
+  { const p = tCel > 11.42; if (stan('koniec', p)) { podpisz.classList.toggle('tak', p); if (p) ruch.final(); else odbitka?.schowaj(); } }
+  if (pion) obok(i => { for (const k of KARTY[i]) { const r = k.getBoundingClientRect(), gt = parseFloat(k.style.getPropertyValue('--gt')), o = r.top < gt - 1 ? zac(1 - (gt - r.top - 30) / 130) : 1; if (k._o !== o) { k._o = o; k.style.opacity = o; k.style.visibility = o < .02 ? 'hidden' : ''; } } });
 }
 
 /* ───────── nawigacja ───────── */
 function idz(i, od = false) {
   i = zac(i, 0, OST); const cel = i === OST ? mix(uklad.S[i], uklad.E[i], .86) : uklad.S[i] + (i ? 2 : 0), blisko = Math.abs(i - tCel) < 1.35 && !od; budz();
-  if (cicho.matches) return scrollTo(0, cel);
-  if (blisko) { if (lenis) lenis.scrollTo(cel, { duration: 1.5, easing: x => x < .5 ? 4 * x ** 3 : 1 - (-2 * x + 2) ** 3 / 2 }); else scrollTo({ top: cel, behavior: 'smooth' }); return; }
-  skok.od = skok.teraz ? { ...skok.teraz } : null; skok.v = skok.od ? 0 : 1; const m = $('main'); m.classList.remove('ciach'); void m.offsetWidth; m.classList.add('ciach'); if (lenis) lenis.scrollTo(cel, { immediate: true, force: true }); else scrollTo({ top: cel, behavior: 'instant' }); t = tCel = naT(cel);
+  if (cicho.matches) return przeskocz(cel);
+  if (blisko) return lenis.scrollTo(cel, { duration: 1.5, easing: x => x < .5 ? 4 * x ** 3 : 1 - (-2 * x + 2) ** 3 / 2 });
+  skok.od = skok.teraz ? { ...skok.teraz } : null; skok.v = skok.od ? 0 : 1; const m = $('main'); m.classList.remove('ciach'); void m.offsetWidth; m.classList.add('ciach'); przeskocz(cel); t = tCel = naT(cel);
 }
+const zamki = new Set(), zamek = (kto, v) => { v ? zamki.add(kto) : zamki.delete(kto); const z = zamki.size > 0; html.classList.toggle('zamek', z); if (z) lenis?.stop(); else lenis?.start(); }; // otwarty panel zatrzymuje stronę pod spodem
+const panel = d => { if (d.open) return; d.showModal(); d.scrollTop = 0; zamek(d.id, true); ruch.wiersze(d); }, naMenu = v => { zamek('spis', v); for (const e of ['main', '.szyna', '.hud', '.logo']) $(e).inert = v; };
 function zepnij() {
   $('#szyna').append(...NAZWY.map((n, i) => { const li = document.createElement('li'), b = document.createElement('button'); b.type = 'button'; b.id = 'szyna-' + i; b.setAttribute('aria-label', `${i + 1}. ${n}`); b.innerHTML = `<i></i><span aria-hidden="true">${n}</span>`; b.onclick = () => idz(i); li.append(b); kropki.push(b); return li; }));
-  const menu = $('.menu'), mg = $('#menu-guzik'), zwin = () => { menu.classList.remove('otwarte'); mg.setAttribute('aria-expanded', 'false'); }; mg.onclick = () => mg.setAttribute('aria-expanded', String(menu.classList.toggle('otwarte')));
-  document.addEventListener('click', e => { const a = e.target.closest('a[href^="#"]'); if (a) { const i = sekcje.findIndex(s => '#' + s.id === a.getAttribute('href')); if (i >= 0) { e.preventDefault(); idz(i); } } const d = e.target.closest('[data-idz]'); if (d) idz(+d.dataset.idz); if (!e.target.closest('#menu-guzik')) zwin(); if (e.target.closest('[data-zamknij]')) e.target.closest('dialog').close(); });
-  $$('dialog').forEach(d => d.addEventListener('click', e => { if (e.target === d) { const r = d.getBoundingClientRect(); if (e.clientX < r.left) d.close(); } })); addEventListener('keydown', e => { if (e.key === 'Escape') { zwin(); if (ui.wolny) calyZamknij(); else if (ui.wyb >= 0) wybierz(-1); } });
-  $('#otworz-dane').onclick = () => $('#dane').showModal(); lewo.onclick = () => akt === OST ? idz(0) : idz(akt + 1);
+  document.addEventListener('click', e => { const a = e.target.closest('a[href^="#"]'); if (a) { const i = sekcje.findIndex(s => '#' + s.id === a.getAttribute('href')); if (i >= 0) { e.preventDefault(); idz(i); } } const d = e.target.closest('[data-idz]'); if (d) idz(+d.dataset.idz); if (e.target.closest('[data-zamknij]')) e.target.closest('dialog').close(); });
+  $$('dialog').forEach(d => { d.addEventListener('close', () => zamek(d.id, false)); d.addEventListener('click', e => { if (e.target === d) { const r = d.getBoundingClientRect(); if (e.clientX < r.left) d.close(); } }); }); addEventListener('keydown', e => { if (e.key === 'Escape') { if (ui.wolny) calyZamknij(); else if (ui.wyb >= 0) wybierz(-1); } });
+  $('#otworz-dane').onclick = () => panel($('#dane')); lewo.onclick = () => akt === OST ? idz(0) : idz(akt + 1);
   addEventListener('pointermove', e => { if (e.pointerType === 'mouse') { ui.mx = e.clientX / innerWidth * 2 - 1; ui.my = e.clientY / innerHeight * 2 - 1; budz(); } }, { passive: true }); for (const z of ['touchstart', 'wheel', 'keydown', 'pointerdown']) addEventListener(z, budz, { passive: true });
   let rt; addEventListener('resize', () => { clearTimeout(rt); rt = setTimeout(() => mierz(), 90); }); addEventListener('orientationchange', () => setTimeout(() => mierz(true), 250));
 }
 
 /* ───────── wolny widok ───────── */
 const caly = $('#caly'), tylko = ['main', '.szyna', '.menu', '.hud'].map(s => $(s)); let wrocDo = null;
-function calyOtworz() { wrocDo = document.activeElement; ui.wolny = 1; ui.rozloz = pl.rozloz = 0; $('#s-rozloz').value = 0; const k = skok.teraz ? skok.teraz.ky : -30; wol.y = ((k + 180) % 360 + 360) % 360 - 180; wol.vy = wol.y < -30 ? 40 : -40; wol.p = 10; wol.zc = wol.z = 1; wybierz(-1); caly.hidden = false; html.classList.add('wolny'); lenis?.stop(); html.style.overflow = 'hidden'; tylko.forEach(e => e.inert = true); $('#zamknij-caly').focus({ preventScroll: true }); budz(); }
-function calyZamknij() { ui.wolny = 0; wybierz(-1); caly.hidden = true; html.classList.remove('wolny'); lenis?.start(); html.style.overflow = ''; tylko.forEach(e => e.inert = false); wrocDo?.focus({ preventScroll: true }); budz(); }
+function calyOtworz() { wrocDo = document.activeElement; ui.wolny = 1; ui.rozloz = pl.rozloz = 0; $('#s-rozloz').value = 0; const k = skok.teraz ? skok.teraz.ky : -30; wol.y = ((k + 180) % 360 + 360) % 360 - 180; wol.vy = wol.y < -30 ? 40 : -40; wol.p = 10; wol.zc = wol.z = 1; wybierz(-1); caly.hidden = false; html.classList.add('wolny'); zamek('caly', true); tylko.forEach(e => e.inert = true); $('#zamknij-caly').focus({ preventScroll: true }); budz(); }
+function calyZamknij() { ui.wolny = 0; wybierz(-1); caly.hidden = true; html.classList.remove('wolny'); zamek('caly', false); tylko.forEach(e => e.inert = false); wrocDo?.focus({ preventScroll: true }); budz(); }
 function zepnijScene() {
   $('#otworz-caly').onclick = calyOtworz; $('#zamknij-caly').onclick = calyZamknij; $('#s-rozloz').oninput = e => { ui.rozloz = e.target.value / 100; budz(); };
   const pal = new Map(); let ruch = 0, roz0 = 0, z0 = 1; const odl = () => { const [a, b] = [...pal.values()]; return Math.hypot(a.x - b.x, a.y - b.y); };
@@ -210,31 +214,34 @@ function zepnijScene() {
   $('#scena').addEventListener('click', e => { if (obec(7) > .5) wskaz(e.clientX, e.clientY); });
   // lista części
   const L = $('#lista-tresc'), G = {}; for (const p of model.parts) { const e = nazwa(p.name); if (e) (G[grupa(p.name)] ||= []).push([e[0], p.id]); } for (const g of ['Obiektyw', 'Obudowa i sterowanie', 'Wnętrze']) { const h = document.createElement('h3'), u = document.createElement('ul'); h.textContent = `${g}, ${G[g].length}`; for (const [n, id] of G[g].sort((a, b) => a[0].localeCompare(b[0], 'pl', { numeric: true }))) { const li = document.createElement('li'), b = document.createElement('button'); b.type = 'button'; b.textContent = n; b.dataset.id = id; li.append(b); u.append(li); } L.append(h, u); }
-  L.onclick = e => { const b = e.target.closest('button'); if (b) { $('#lista').close(); wybierz(+b.dataset.id); } }; $('#b-lista').onclick = () => $('#lista').showModal();
+  L.onclick = e => { const b = e.target.closest('button'); if (b) { $('#lista').close(); wybierz(+b.dataset.id); } }; $('#b-lista').onclick = () => panel($('#lista'));
 }
 function przelacz(b, f, on, off) { b.addEventListener('click', () => { const v = b.getAttribute('aria-pressed') !== 'true'; b.setAttribute('aria-pressed', v); const s = b.querySelector('span'); if (s && on) s.textContent = v ? on : off; f(v); budz(); }); }
 function przyciski() {
   przelacz($('#pod-spust'), v => ui.pod = +v, 'Zamknij obudowę', 'Zajrzyj pod spust'); przelacz($('#b-srodek'), v => ui.srodek = +v, 'Zamknij obiektyw', 'Zajrzyj do środka'); przelacz($('#b-karta'), v => ui.karta = +v, 'Wsuń kartę', 'Wysuń kartę'); przelacz($('#b-obrot'), v => ui.obrot = +v);
-  przelacz($('#b-mozaika'), v => { ui.moz = +v; fazaMoz = 0; if (v) setTimeout(() => { if (ui.moz) { const s = performance.now(), k = () => { if (!ui.moz) return; fazaMoz = zac((performance.now() - s) / 2600); budz(); if (fazaMoz < 1) requestAnimationFrame(k); }; k(); } }, 2600); }, 'Wróć do matrycy', 'Pokaż punkty na matrycy'); $('#b-kadr').onclick = () => { if (A) kadr(lvN + 1); };
+  przelacz($('#b-mozaika'), v => { ui.moz = +v; ruch.mozaika(v); }, 'Wróć do matrycy', 'Pokaż punkty na matrycy'); $('#b-kadr').onclick = () => { if (A) kadr(lvN + 1); };
 }
 
 /* ───────── start ───────── */
 async function start() {
-  html.classList.add('przed'); zepnij(); przyciski(); mierz(true); if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
+  html.classList.add('przed'); osadz({ $, $$, sekcje, nazwy: NAZWY, cicho: cicho.matches, dotyk, idz, dane: () => panel($('#dane')), caly: calyOtworz, naMenu }); ruch = new Ruch({ $, $$, sekcje, cicho: cicho.matches, dotyk, budz });
+  zepnij(); przyciski(); mierz(true); if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
   const hash = sekcje.findIndex(s => '#' + s.id === location.hash), zIntro = !cicho.matches && hash < 0 && scrollY < 40; if (hash >= 0) { scrollTo(0, uklad.S[hash] + 2); t = tCel = naT(scrollY); }
-  const intro = new Intro($('#intro')); if (!dotyk && !cicho.matches) lenis = new Lenis({ autoRaf: false, lerp: .105, wheelMultiplier: .95 });
+  const intro = new Intro($('#intro')); 
+  // komputer: Lenis wygładza kółko i gładzik; ekran dotykowy: przewija system, a Lenis prowadzi tylko skoki między rozdziałami
+  lenis = new Lenis(dotyk ? { autoRaf: false, eventsTarget: document.createElement('div') } : { autoRaf: false, lerp: .105, wheelMultiplier: .95 }); lenis.on('scroll', ScrollTrigger.update); if (dotyk) addEventListener('touchstart', () => { if (lenis.isScrolling === 'smooth') lenis.reset(); }, { passive: true });
   $$('[data-foto]').forEach(i => i.src = FOTO[i.dataset.foto]); await pauza();
-  await Promise.all([...Object.entries(FOTO).map(async ([n, s]) => { obraz[n] = await wczytaj(s); }), wczytaj(PLUSK).then(i => obraz.plusk = i), document.fonts.load('400 80px Righteous', 'FOT 24 fot'), document.fonts.load('400 80px Righteous', 'ĘÓ'), document.fonts.load('700 20px Figtree', 'LV 1/500'), document.fonts.load('500 20px Newsreader', 'aą')].map(p => Promise.resolve(p).catch(() => 0)));
-  widgety({ $, obraz, ui, budz, cicho, gl, zac, mix, blysk: () => { ui.press = 1; setTimeout(() => ui.press = $('#b-ostrosc').getAttribute('aria-pressed') === 'true' ? .45 : 0, 150); }, karta: v => { const p = model?.byName.sd_card; if (p) wybierzSwiatlo(p.id, v); } }); mierz(true); requestAnimationFrame(x => { ost = x; requestAnimationFrame(klatka); });
+  await Promise.all([...Object.entries(FOTO).map(async ([n, s]) => { obraz[n] = await wczytaj(s); }), wczytaj(KADR).then(i => obraz.kadr = i), wczytaj(PLUSK).then(i => obraz.plusk = i), document.fonts.load('400 80px Righteous', 'FOT 24 fot'), document.fonts.load('400 80px Righteous', 'ĘÓ'), document.fonts.load('700 20px Figtree', 'LV 1/500'), document.fonts.load('500 20px Newsreader', 'aą')].map(p => Promise.resolve(p).catch(() => 0)));
+  widgety({ $, obraz, ui, budz, cicho, gl, zac, mix, blysk: (guzik, wPunkt) => { ui.press = 1; ruch.migawka(guzik, wPunkt); setTimeout(() => ui.press = $('#b-ostrosc').getAttribute('aria-pressed') === 'true' ? .45 : 0, 150); }, karta: v => ruch.karta(v), af: v => ustaw({ af: v }), lupa: koniec => ustaw({ lupa: koniec ? { src: KADR, trasa: cicho.matches ? TRASA.slice(-1) : TRASA, koniec } : null }) }); odbitka = podpisFinalu({ $, obraz, cicho: cicho.matches, dotyk, ruch, srodek: () => fin ? [fin.x, fin.y] : [uklad.W * .5, uklad.SH * .43] });
+  mierz(true); ost = document.timeline?.currentTime ?? performance.now(); gsap.ticker.add(klatka);
   try {
-    model = rozpakuj(bajty(MODEL)); await pauza(); A = new Aparat($('#scena'), model, { dpr: Math.min(devicePixelRatio || 1, 2) }); if (/podglad/.test(location.search)) window.fot = { A, ui, pl, wol, wej, idz, traf, wybierz, get t() { return t; }, get uklad() { return uklad; }, naY, naT, gotowe: () => przygotowane, stoj(v) { wstrzymaj = v; }, klatka(v) { wstrzymaj = true; wej.v = 1; wej.start = 0; Object.assign(pl, ui); if (v !== undefined) { scrollTo({ top: naY(v), behavior: 'instant' }); t = tCel = v; } lvAnim.v = 1; fazaMoz = ui.moz; hud(scrollY); etStan = '?'; rysuj(.5, scrollY); return scrollY; } }; await pauza();
+    model = rozpakuj(bajty(MODEL)); await pauza(); A = new Aparat($('#scena'), model, { dpr: Math.min(devicePixelRatio || 1, 2) }); if (/podglad/.test(location.search)) window.fot = { A, ui, pl, wol, wej, idz, traf, wybierz, intro, ruch, lenis, gsap, get t() { return t; }, get uklad() { return uklad; }, naY, naT, gotowe: () => przygotowane, stoj(v) { wstrzymaj = v; }, klatka(v) { wstrzymaj = true; wej.v = 1; wej.start = 0; Object.assign(pl, ui); if (v !== undefined) { przeskocz(naY(v)); t = tCel = v; } lvAnim.v = 1; faza.moz = ui.moz; hud(scrollY); etStan = '?'; rysuj(.5, scrollY); return scrollY; } }; await pauza();
     tlo = new Tlo(A.tlo); for (const [, id] of SLOWA) slowa[id] = new Slowo(A.tlo); lit = [new Slowo(A.tlo, [[.80, .985, 1], [1, 1, 1]]), new Slowo(A.tlo, [[.30, .72, 1], [.55, .90, 1]])]; przygotujCzesci();
     for (const n of LV) lvTex[n] = podgladLV(n); foto.schody = new Texture(obraz.schody); foto.schody.colorSpace = SRGBColorSpace; foto.schody.needsUpdate = true; A.u.uEkA.value = A.u.uEkB.value = lvTex.luk; A.lcd.rysuj({ czas: '1/500', f: '8', iso: '100' });
-    A.rozmiar(uklad.W, uklad.H, uklad.pion ? 30 : 32); tlo.u.uW.value.set(uklad.W, uklad.H); napisy(); osCzasu(); przygotowane = true; zepnijScene(); await pauza(); if (zIntro) { wej.v = 0; } rysuj(.016, scrollY); // pierwsza klatka kompiluje shadery, zanim ruszy intro
+    A.rozmiar(uklad.W, uklad.H, uklad.pion ? 30 : 32); tlo.u.uW.value.set(uklad.W, uklad.H); napisy(); osCzasu(); przygotowane = true; ustaw({ gotowe: true }); zepnijScene(); await pauza(); if (zIntro) { wej.v = 0; } rysuj(.016, scrollY); // pierwsza klatka kompiluje shadery, zanim ruszy intro
   } catch (e) { console.error(e); A = null; przygotowane = false; html.classList.add('brak-gl'); const p = document.createElement('img'); p.id = 'plakat'; p.alt = 'Aparat fot 24 na pomarańczowym tle'; p.src = PLAKAT; $('#scena').replaceWith(p); }
-  const wejdz = () => { wstrzymaj = false; html.classList.remove('przed'); if (zIntro) { wej.v = 0; wej.start = performance.now(); } else wej.v = 1; budz(); };
-  $('#hud-prawo').onclick = () => { if (cicho.matches) return idz(0); wstrzymaj = true; intro.graj(() => { wstrzymaj = false; scrollTo({ top: 0, behavior: 'instant' }); lenis?.scrollTo(0, { immediate: true, force: true }); t = tCel = 0; wejdz2(); }); }; const wejdz2 = () => { wej.v = 0; wej.start = performance.now(); budz(); };
+  const wejdz = () => { wstrzymaj = false; html.classList.remove('przed'); if (zIntro) { wej.v = 0; wej.start = performance.now(); } else wej.v = 1; ruch.start(zIntro); budz(); };
+  $('#hud-prawo').onclick = () => { if (cicho.matches) return idz(0); wstrzymaj = true; intro.graj(() => { wstrzymaj = false; przeskocz(0); t = tCel = 0; wej.v = 0; wej.start = performance.now(); ruch.start(true); budz(); }); };
   if (zIntro) { wej.v = 0; wej.start = 0; wstrzymaj = true; intro.graj(wejdz); } else { intro.usun(); wejdz(); }
 }
-let swId = -1; function wybierzSwiatlo(id, v) { ui.wyb = v ? id : -1; }
 start();
