@@ -1,0 +1,5 @@
+# Strona jest gotowa w index.html, więc nie trzeba jej budować.
+# Netlify dostaje sam ten plik, bez źródeł.
+[build]
+  command = "mkdir -p dist && cp index.html dist/"
+  publish = "dist"
