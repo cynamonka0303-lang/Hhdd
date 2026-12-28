@@ -14,6 +14,9 @@ const M = {
   sensor: [[.01, .01, .02], .06, 0, 0, 0, 0], black: [[.0045, .005, .0055], .46, 0, 0, 0, 0], amber: [[.9, .16, .01], .08, 0, 0, 0, .35], battery: [[.030, .033, .038], .42, 0, 2, .2, 0],
   rubber2: [[.0095, .010, .0105], .54, 0, 2, .30, 0], chrome2: [[.80, .86, .88], .17, 1, 0, 0, .10],
 };
+// studio można obrócić wokół aparatu: światło przesuwa się wtedy po metalu i szkle
+const OBROT = /* glsl */`uniform float uSw; vec3 swo(vec3 d){ float c = cos(uSw), s = sin(uSw); return vec3(c * d.x + s * d.z, d.y, c * d.z - s * d.x); }
+`;
 const VERT = /* glsl */`
 in vec4 aPos; in vec4 aNor; uniform highp sampler2D uParts; uniform mat3 uR; uniform vec3 uP;
 out vec3 vP; out vec3 vN; out vec3 vL; out vec3 vLN; out vec3 vB; out vec2 vAO; flat out int vM; flat out vec4 vQ; flat out vec4 vX;
@@ -34,7 +37,7 @@ const FRAG = /* glsl */`
 precision highp float; precision highp int;
 in vec3 vP; in vec3 vN; in vec3 vL; in vec3 vLN; in vec3 vB; in vec2 vAO; flat in int vM; flat in vec4 vQ; flat in vec4 vX; out vec4 kolor;
 uniform mat3 uR; uniform samplerCube uEnv; uniform vec4 uA[40]; uniform vec4 uB[40]; uniform sampler2D uFak, uDruk, uLcd, uEkA, uEkB; uniform vec4 uEk; uniform vec4 uMat; uniform float uExp; uniform vec4 uCut, uWipe; uniform float uCzas;
-${WSPOLNE}${TON}
+${WSPOLNE}${TON}${OBROT}
 float mip(float r){ return 5.0 * r * (2.0 - r); }
 vec4 pr(sampler2D s, vec2 uv, vec2 a, vec2 b){ return textureGrad(s, uv, a, b); }
 vec3 widmo(float x){ x = fract(x); return clamp(vec3(abs(x * 6.0 - 3.0) - 1.0, 2.0 - abs(x * 6.0 - 2.0), 2.0 - abs(x * 6.0 - 4.0)), 0.0, 1.0); }
@@ -65,7 +68,7 @@ void main(){
       vec3 mo = mix(o * fil * 2.2 * kr, texture(uEkA, uv).rgb * 1.1, uMat.y); swiec = mix(swiec, mo, uMat.x); }
   }
   float nv = clamp(dot(N, V), 0.02, 1.0); vec3 F0 = mix(vec3(0.045), baza, met), R = reflect(-V, N); float hor = clamp(1.0 + 1.6 * dot(R, Ng), 0.0, 1.0); R = normalize(mix(R, N, r * r * r * r));
-  vec3 irr = textureLod(uEnv, N, 5.0).rgb, rad = textureLod(uEnv, R, mip(r)).rgb; vec2 d = dfg(nv, r); float so = clamp(pow(nv + ao, exp2(-16.0 * r - 1.0)) - 1.0 + ao, 0.0, 1.0) * hor * hor;
+  vec3 irr = textureLod(uEnv, swo(N), 5.0).rgb, rad = textureLod(uEnv, swo(R), mip(r)).rgb; vec2 d = dfg(nv, r); float so = clamp(pow(nv + ao, exp2(-16.0 * r - 1.0)) - 1.0 + ao, 0.0, 1.0) * hor * hor;
   vec3 c = baza * (1.0 - met) * irr * ao + rad * (F0 * d.x + d.y) * so + swiec * mix(0.55, 1.0, ao);
   if (vX.y > 0.0) c += vec3(0.10, 0.75, 0.90) * vX.y * (0.12 + 1.5 * pow(1.0 - nv, 2.5)); else c *= 1.0 + vX.y;
   #ifdef WYTNIJ
@@ -77,11 +80,11 @@ void main(){
 const SZKLO = /* glsl */`
 precision highp float; precision highp int;
 in vec3 vP; in vec3 vN; in vec3 vL; in vec3 vLN; in vec3 vB; in vec2 vAO; flat in int vM; flat in vec4 vQ; flat in vec4 vX; out vec4 kolor; uniform mat3 uR; uniform float uExp; uniform vec4 uCut, uWipe;
-${WSPOLNE}${TON}${SWIATLO}
+${WSPOLNE}${TON}${SWIATLO}${OBROT}
 void main(){
   float krawedz = 0.0; if (vX.z > 0.999) discard;
   vec3 V = normalize(-vP), N = normalize(vN); if (!gl_FrontFacing) N = -N; float nv = clamp(dot(N, V), 0.0, 1.0), luz = clamp(vX.x, 0.0, 1.0), F = mix(0.0012, 0.030, luz) + 0.96 * pow(1.0 - nv, 5.0) * mix(0.08, 1.0, luz);
-  vec3 p = mix(vec3(0.25, 0.85, 1.0), vec3(0.62, 0.42, 1.0), smoothstep(0.55, 0.98, nv)); vec3 s = studio(reflect(-V, N)) * (F * mix(p, vec3(1.0), 0.45) + p * mix(0.0004, 0.02, luz));
+  vec3 p = mix(vec3(0.25, 0.85, 1.0), vec3(0.62, 0.42, 1.0), smoothstep(0.55, 0.98, nv)); vec3 s = studio(swo(reflect(-V, N))) * (F * mix(p, vec3(1.0), 0.45) + p * mix(0.0004, 0.02, luz));
   // rozsunięte soczewki łapią światło studia i świecą chłodnym błękitem
   float br = pow(1.0 - nv, 2.2); vec3 cialo = mix(vec3(0.10, 0.50, 0.66), vec3(0.62, 0.95, 1.0), br) * (0.25 + 0.75 * smoothstep(-0.8, 0.9, N.y * 0.6 - N.x * 0.5));
   float a = mix(0.03 + 0.20 * br, 0.26 + 0.52 * br, luz) * (gl_FrontFacing ? 1.0 : 0.6); vec3 c = srgb(ton((s + cialo * a * mix(0.25, 1.15, luz)) * uExp)); float g = 1.0 - clamp(vX.z, 0.0, 1.0); kolor = vec4(c * g, clamp(a + F * 0.35, 0.0, 1.0) * g);
@@ -90,8 +93,8 @@ void main(){
 const PRZOD = /* glsl */`
 precision highp float; precision highp int;
 in vec3 vP; in vec3 vN; in vec3 vL; in vec3 vLN; in vec3 vB; in vec2 vAO; flat in int vM; flat in vec4 vQ; flat in vec4 vX; out vec4 kolor; uniform mat3 uR; uniform float uExp; uniform vec4 uPow[8], uPok[8]; uniform float uBlask;
-${WSPOLNE}${TON}${SWIATLO}
-vec3 doSw(vec3 v){ return uR * qrot(vQ, v); }
+${WSPOLNE}${TON}${SWIATLO}${OBROT}
+vec3 doSw(vec3 v){ return swo(uR * qrot(vQ, v)); }
 void main(){
   if (vX.z > 0.999) discard;
   vec3 V = normalize(-vP), N = normalize(vN); if (!gl_FrontFacing) N = -N; float nv = clamp(dot(N, V), 0.0, 1.0), F = 0.04 + 0.96 * pow(1.0 - nv, 5.0), luz = clamp(vX.x, 0.0, 1.0);
@@ -113,7 +116,7 @@ export const KAM = { fov: 30 };
 export class Aparat {
   constructor(canvas, model, { dpr = 2 } = {}) {
     this.model = model; const r = this.r = new WebGLRenderer({ canvas, antialias: true, alpha: false, powerPreference: 'high-performance', stencil: false }); r.toneMapping = NoToneMapping; r.outputColorSpace = LinearSRGBColorSpace; r.autoClear = false; r.info.autoReset = true; this.dpr = dpr;
-    this.cam = new PerspectiveCamera(30, 1, 8, 6000); this.tlo = new Scene(); this.scena = new Scene(); this.szklo = new Scene();
+    this.cam = new PerspectiveCamera(30, 1, 8, 6000); this.tlo = new Scene(); this.scena = new Scene(); this.szklo = new Scene(); this.przod = new Scene();
     const n = model.parts.length; this.dane = new Float32Array(n * 12); const t = this.tex = new DataTexture(this.dane, 3, n, RGBAFormat, FloatType); t.minFilter = t.magFilter = NearestFilter; t.generateMipmaps = false;
     this.stan = model.parts.map(p => ({ p: new Vector3(...p.loc), q: new Quaternion(), s: 1, ao: 0, blask: 0, znik: 0, tnij: 0 }));
     // światło
@@ -122,7 +125,7 @@ export class Aparat {
     const id = k => model.mats.indexOf(k), wst = s => s.replace('ID_EKRAN', id('screen')).replace('ID_LCD', id('lcd')).replace('ID_MATRYCA', id('sensor'));
     const uA = [], uB = []; for (let i = 0; i < 40; i++) { const m = M[model.mats[i]] || M.plastic; uA.push(new Vector4(...m[0], m[1])); uB.push(new Vector4(m[2], m[3], m[4], m[5])); }
     this.lcd = gorny();
-    this.u = { uParts: { value: t }, uR: { value: new Matrix3() }, uP: { value: new Vector3(0, 0, -500) }, uEnv: { value: this.env.texture }, uA: { value: uA }, uB: { value: uB }, uFak: { value: faktura() }, uDruk: { value: druk() }, uLcd: { value: this.lcd }, uEkA: { value: null }, uEkB: { value: null }, uEk: { value: new Vector4(0, 1.1, 0, 0) }, uMat: { value: new Vector4() }, uExp: { value: 1.0 }, uCut: { value: new Vector4(0, 0, 17, 0) }, uWipe: { value: new Vector4(999, 0, 0, 0) }, uCzas: { value: 0 }, uBlask: { value: 1 }, uPow: { value: POW.map(p => new Vector4(p[0], p[1], p[2], 0)) }, uPok: { value: POW.map(p => new Vector4(...p[3], p[4])) } };
+    this.u = { uParts: { value: t }, uR: { value: new Matrix3() }, uP: { value: new Vector3(0, 0, -500) }, uEnv: { value: this.env.texture }, uA: { value: uA }, uB: { value: uB }, uFak: { value: faktura() }, uDruk: { value: druk() }, uLcd: { value: this.lcd }, uEkA: { value: null }, uEkB: { value: null }, uEk: { value: new Vector4(0, 1.1, 0, 0) }, uMat: { value: new Vector4() }, uExp: { value: 1.0 }, uSw: { value: 0 }, uCut: { value: new Vector4(0, 0, 17, 0) }, uWipe: { value: new Vector4(999, 0, 0, 0) }, uCzas: { value: 0 }, uBlask: { value: 1 }, uPow: { value: POW.map(p => new Vector4(p[0], p[1], p[2], 0)) }, uPok: { value: POW.map(p => new Vector4(...p[3], p[4])) } };
     const baza = { glslVersion: GLSL3, uniforms: this.u, vertexShader: VERT }, mie = { transparent: true, depthWrite: false, blending: CustomBlending, blendEquation: AddEquation, blendSrc: OneFactor, blendDst: OneMinusSrcAlphaFactor };
     this.mat = new ShaderMaterial({ ...baza, fragmentShader: wst(FRAG), side: FrontSide }); this.matCut = new ShaderMaterial({ ...baza, fragmentShader: wst(FRAG), side: DoubleSide, defines: { WYTNIJ: 1 } });
     const aP = new BufferAttribute(new Int16Array(model.count * 4), 4), aN = new BufferAttribute(new Int16Array(model.count * 4), 4), v = model.verts; for (let i = 0, j = 0; i < model.count; i++, j += 8) { for (let k = 0; k < 4; k++) { aP.array[i * 4 + k] = v[j + k]; aN.array[i * 4 + k] = v[j + 4 + k]; } } model.pos = aP.array;
@@ -133,6 +136,9 @@ export class Aparat {
     this.gleb = model.parts.filter(p => /^(cell_|is_unit|aperture|blade_|cam_barrel|usm|lens_pcb|lens_mount|rear_|mirror|focus_screen)/.test(p.name)).map(p => p.id);
     this.qC = new Quaternion(); this.w = 1; this.h = 1; this.obrot = new Quaternion(); this._v = new Vector3();
   }
+  material(k) { // numer materiału we wspólnej tablicy; nieznany jeszcze modelowi dopisujemy na końcu
+    const { mats } = this.model; let i = mats.indexOf(k); if (i < 0) { i = mats.push(k) - 1; const m = M[k] || M.plastic; this.u.uA.value[i].set(...m[0], m[1]); this.u.uB.value[i].set(m[2], m[3], m[4], m[5]); } return i;
+  }
   rozmiar(w, h, fov) { this.w = w; this.h = h; this.r.setPixelRatio(this.dpr); this.r.setSize(w, h, false); this.cam.fov = fov; this.cam.aspect = w / h; this.cam.updateProjectionMatrix(); this.tan = Math.tan(fov * Math.PI / 360); }
   // punkt f (mm, układ aparatu) ma trafić w piksel (x, y), a skala wynosi `skala` px/mm
   ustaw(q, f, x, y, skala) {
@@ -141,8 +147,8 @@ export class Aparat {
     this.u.uP.value.set((x - this.w / 2) * k - e.x, (this.h / 2 - y) * k - e.y, -D - e.z); this.obrot.copy(q); this.D = D;
   }
   rzut(b, out = new Vector3()) { out.set(b.x ?? b[0], b.y ?? b[1], b.z ?? b[2]).applyQuaternion(this.obrot).add(this.u.uP.value); const z = -out.z, k = this.h / (2 * this.tan * z); return out.set(this.w / 2 + out.x * k, this.h / 2 - out.y * k, z); }
-  rysuj({ wnetrze = false, ciecie = false } = {}) {
+  rysuj({ wnetrze = false, ciecie = false, widac = true } = {}) {
     const d = this.dane; for (let i = 0, o = 0; i < this.stan.length; i++, o += 12) { const s = this.stan[i]; d[o] = s.q.x; d[o + 1] = s.q.y; d[o + 2] = s.q.z; d[o + 3] = s.q.w; d[o + 4] = s.p.x; d[o + 5] = s.p.y; d[o + 6] = s.p.z; d[o + 7] = s.s; d[o + 8] = s.ao; d[o + 9] = s.blask; d[o + 10] = s.znik; d[o + 11] = s.tnij; } this.tex.needsUpdate = true;
-    this.wew.visible = wnetrze; this.zew.material = this.wew.material = ciecie ? this.matCut : this.mat; const r = this.r; r.clear(); r.render(this.tlo, this.cam); r.render(this.scena, this.cam); r.render(this.szklo, this.cam);
+    this.wew.visible = wnetrze; this.zew.material = this.wew.material = ciecie ? this.matCut : this.mat; const r = this.r; r.clear(); r.render(this.tlo, this.cam); if (widac) { r.render(this.scena, this.cam); r.render(this.szklo, this.cam); } r.render(this.przod, this.cam); // aparat przewinięty poza ekran nie kosztuje nic
   }
 }

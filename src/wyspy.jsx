@@ -1,5 +1,5 @@
-// Wyspy React: komponenty React Bits osadzone w gotowym HTML-u strony. Jest jeden korzeń, reszta to portale.
-// Treść zostaje w index.html, więc bez skryptu i dla wyszukiwarek strona mówi to samo.
+// Wyspy React: komponenty React Bits i sklep osadzone w gotowym HTML-u strony. Jest jeden korzeń, reszta to portale.
+// Treść rozdziałów zostaje w index.html, więc bez skryptu i dla wyszukiwarek strona mówi to samo.
 import { createRoot } from 'react-dom/client';
 import { createPortal, flushSync } from 'react-dom';
 import { Component, useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore } from 'react';
@@ -13,9 +13,12 @@ import SplitText from './bits/SplitText.jsx';
 import SpotlightCard from './bits/SpotlightCard.jsx';
 import StaggeredMenu from './bits/StaggeredMenu.jsx';
 import TrueFocus from './bits/TrueFocus.jsx';
+import { Zestaw, Polka, Podglad, Kasa, ileSztuk } from './sklep.jsx';
+import { koszyk } from './koszyk.js';
+import { WERSJE, zl } from './towary.js';
 
 /* ───────── stan wspólny: zapisuje go main.js, czytają wyspy ───────── */
-let stan = { pion: false, akt: 0, widziane: [], runda: 0, czesci: 121, af: 'spokoj', lupa: null, gotowe: false };
+let stan = { pion: false, akt: 0, widziane: [], runda: 0, czesci: 121, af: 'spokoj', lupa: null, gotowe: false, towar: null, koszyk: false };
 const sluchacze = new Set(), subskrybuj = f => { sluchacze.add(f); return () => sluchacze.delete(f); };
 export const ustaw = zm => { stan = { ...stan, ...zm }; sluchacze.forEach(f => f()); };
 const useStan = wybor => useSyncExternalStore(subskrybuj, () => wybor(stan));
@@ -29,7 +32,7 @@ const portal = (co, gdzie, klucz, zamiast) => createPortal(<Zapora zamiast={zami
 
 /* ───────── nagłówki: pierwsza linia to mechanika (litery wskakują zza krawędzi), druga to optyka (łapie ostrość) ───────── */
 function Linia({ i, tekst, optyka }) {
-  const widac = useStan(s => s.widziane.includes(i)), runda = useStan(s => (i ? 0 : s.runda)), start = i ? 0 : .5;
+  const widac = useStan(s => s.widziane.includes(i)), runda = useStan(s => (i ? 0 : s.runda)), start = i ? 0 : .35;
   if (!widac) return <span className="czeka">{tekst}</span>;
   return optyka
     ? <SplitText key={runda} text={tekst} tag="span" className="optyka" effect="blur" splitType="lines" from={{ opacity: 0, filter: 'blur(11px)', scale: 1.07, transformOrigin: '0% 70%' }} to={{ opacity: 1, filter: 'blur(0px)', scale: 1 }} duration={1.15} delay={130} ease="power2.out" startDelay={start + .3} trigger="load" textAlign="left" restore />
@@ -68,27 +71,35 @@ function Rozdzial({ nazwy, pudlo, cicho }) {
   }, [akt]);
   return <><b><Counter value={akt + 1} minDigits={2} intro={false} duration={.5} bounce={0} fade={.18} fontSize="1em" motionBlur={false} /> / {nazwy.length}</b> <span className="nazwa"><span ref={napis}>{nazwy[akt]}</span></span></>;
 }
-const POLYSK = { color: '#ffffff', shineColor: '#8df4ff', speed: 2.2, delay: 1.8, shineWidth: 34, angle: 110 };
+const POLYSK = { speed: 2.2, delay: 1.8, shineWidth: 34, angle: 110 }, NA_CIEMNYM = { color: '#ffffff', shineColor: '#8df4ff' }, NA_KREMIE = { color: '#5a1f08', shineColor: '#ff8a1f' };
 function Wskazowka({ ost }) {
   const koniec = useStan(s => s.akt === ost), pion = useStan(s => s.pion);
-  return <ShinyText {...POLYSK} text={koniec ? 'Wróć na początek' : 'Przewijaj, żeby odkrywać'} disabled={pion} />;
+  return <ShinyText key={+koniec} {...POLYSK} {...(koniec ? NA_KREMIE : NA_CIEMNYM)} text={koniec ? 'Złóż swój zestaw' : 'Przewijaj, żeby odkrywać'} disabled={pion && !koniec} />;
 }
-function PierwszyGuzik({ tekst }) {
-  const polysk = useStan(s => s.pion && s.akt === 0 && s.widziane.length > 0); return <ShinyText {...POLYSK} text={tekst} disabled={!polysk} />;
+const OD = Math.min(...WERSJE.map(w => w.cena));
+function KupOd() { const polysk = useStan(s => s.akt === 0 && s.widziane.length > 0); return <ShinyText {...POLYSK} {...NA_KREMIE} text={`Kup od ${zl(OD)}`} disabled={!polysk} />; }
+
+/* ───────── koszyk w nagłówku ───────── */
+function IleWKoszyku({ guzik }) {
+  const n = useSyncExternalStore(koszyk.subskrybuj, ileSztuk); useLayoutEffect(() => { guzik.setAttribute('aria-label', n ? `Koszyk, ${n} ${n === 1 ? 'rzecz' : 'rzeczy'}` : 'Koszyk, pusty'); }, [n]);
+  return n ? (n > 99 ? '99+' : n) : null;
 }
+function WPodgladzie({ most }) { const id = useStan(s => s.towar); return id ? <Podglad id={id} most={most} /> : null; }
+function WKoszyku({ most }) { return <Kasa most={most} otwarty={useStan(s => s.koszyk)} />; }
 
 /* ───────── mysz: światło po szkle i guziki, które wychodzą kursorowi naprzeciw ───────── */
+const LAMPKA = { className: 'swiatlo', spotlightColor: '#ffe2c4', spotlightSize: 330, intensity: .2, softness: .9, borderGlow: .95, proximity: 70, smoothing: .22 };
 function Swiatla({ karty }) {
   const akt = useStan(s => s.akt);
-  return karty.map(([i, el], k) => Math.abs(i - akt) < 2 ? portal(<SpotlightCard className="swiatlo" spotlightColor="#ffe2c4" spotlightSize={330} intensity={.2} softness={.9} borderGlow={.95} proximity={70} smoothing={.22} />, el, 's' + k) : null);
+  return karty.map(([i, el], k) => Math.abs(i - akt) < 2 ? portal(<SpotlightCard {...LAMPKA} />, el, 's' + k) : null);
 }
 function Zastany({ el }) { const r = useRef(null); useLayoutEffect(() => { r.current.append(el); }, [el]); return <span ref={r} className="zastany" />; }
 
 /* ───────── telefon: spis rozdziałów na cały ekran ───────── */
 const WARSTWY = ['#f2700f', '#8f3206'], ETYKIETY = ['Menu', 'Zamknij'];
-function Spis({ nazwy, idz, dane, caly, naMenu }) {
+function Spis({ nazwy, idz, dane, caly, naMenu, doPolki }) {
   const pion = useStan(s => s.pion), akt = useStan(s => s.akt), gotowe = useStan(s => s.gotowe); if (!pion) return null;
-  return <StaggeredMenu colors={WARSTWY} labels={ETYKIETY} accentColor="#8df4ff" title="Spis rozdziałów" items={nazwy.map((label, i) => ({ label, current: i === akt, onSelect: () => idz(i) }))} actions={[{ label: 'Dane techniczne', onSelect: dane }, ...(gotowe ? [{ label: 'Cały obraz', onSelect: caly }] : [])]} onMenuOpen={() => naMenu(true)} onMenuClose={() => naMenu(false)} />;
+  return <StaggeredMenu colors={WARSTWY} labels={ETYKIETY} accentColor="#8df4ff" title="Spis rozdziałów" items={nazwy.map((label, i) => ({ label, current: i === akt, onSelect: () => idz(i) }))} actions={[{ label: 'Akcesoria', onSelect: doPolki }, { label: 'Dane', onSelect: dane }, ...(gotowe ? [{ label: 'Cały obraz', onSelect: caly }] : [])]} onMenuOpen={() => naMenu(true)} onMenuClose={() => naMenu(false)} />;
 }
 
 function Lupa({ gdzie }) {
@@ -100,7 +111,7 @@ const iskra = { mala: null, duza: null }, NAD = { position: 'absolute', inset: 0
 export const iskry = (x, y, duze) => (duze ? iskra.duza : iskra.mala)?.spark(x, y);
 
 /* ───────── osadzenie ───────── */
-export function osadz({ $, $$, sekcje, nazwy, cicho, dotyk, idz, dane, caly, naMenu }) {
+export function osadz({ $, $$, sekcje, nazwy, cicho, dotyk, idz, dane, caly, naMenu, doPolki, most }) {
   const portale = [], cofnij = [], wez = el => { const html = el.innerHTML, t = el.textContent.trim(); cofnij.push(() => { el.innerHTML = html; }); el.textContent = ''; return t; };
   const nowy = (klasa, gdzie = document.body, przed = false) => { const e = document.createElement('div'); e.className = klasa; przed ? gdzie.prepend(e) : gdzie.append(e); cofnij.push(() => e.remove()); return e; };
   sekcje.forEach((s, i) => {
@@ -112,13 +123,15 @@ export function osadz({ $, $$, sekcje, nazwy, cicho, dotyk, idz, dane, caly, naM
     }
     if (m && /^(1\/)?\d/.test(m.textContent)) { const t = wez(m); portale.push(portal(<Liczba i={i} tekst={t} zCzesci={m.id === 'ile-czesci'} rozmyj={!dotyk} />, m, 'm' + i, t)); }
   });
-  const srodek = $('#hud-srodek'), lewo = $('#hud-lewo span'), pierwszy = $('#aparat .guzik span'); wez(srodek); wez(lewo); const tp = wez(pierwszy);
-  portale.push(portal(<Rozdzial nazwy={nazwy} pudlo={srodek} cicho={cicho} />, srodek, 'hud'), portal(<Wskazowka ost={nazwy.length - 1} />, lewo, 'lewo', 'Przewijaj dalej'), portal(<PierwszyGuzik tekst={tp} />, pierwszy, 'pierwszy', tp));
-  portale.push(portal(<Spis {...{ nazwy, idz, dane, caly, naMenu }} />, $('#spis'), 'spis'));
-  if (!dotyk && !cicho) {
-    portale.push(<Swiatla key="swiatla" karty={sekcje.flatMap((s, i) => $$('.karta,.widget', s).map(k => [i, nowy('swiatlo-tu', k, true)]))} />);
+  const srodek = $('#hud-srodek'), lewo = $('#hud-lewo span'), kup = $('#kup-od span'); wez(srodek); wez(lewo); const tk = wez(kup);
+  portale.push(portal(<Rozdzial nazwy={nazwy} pudlo={srodek} cicho={cicho} />, srodek, 'hud'), portal(<Wskazowka ost={nazwy.length - 1} />, lewo, 'lewo', 'Przewijaj dalej'), portal(<KupOd />, kup, 'kup', tk));
+  portale.push(portal(<Spis {...{ nazwy, idz, dane, caly, naMenu, doPolki }} />, $('#spis'), 'spis'), portal(<IleWKoszyku guzik={$('#otworz-koszyk')} />, $('#koszyk-ile'), 'ile'));
+  const mysz = !dotyk && !cicho, kartaZestawu = $('#zestaw .karta');
+  if (mysz) {
+    portale.push(<Swiatla key="swiatla" karty={sekcje.flatMap((s, i) => $$('.karta,.widget', s).map(k => [i, nowy('swiatlo-tu', k, true)]))} />, portal(<SpotlightCard {...LAMPKA} />, nowy('swiatlo-tu', kartaZestawu, true), 'sz'));
     $$('.karta .guzik').forEach((el, k) => { const tu = document.createElement('span'); tu.className = 'magnes-tu'; el.replaceWith(tu); cofnij.push(() => tu.replaceWith(el)); portale.push(portal(<Magnet padding={46} magnetStrength={4.5} maxOffset={9} wrapperClassName="magnes"><Zastany el={el} /></Magnet>, tu, 'g' + k)); });
   }
+  portale.push(portal(<Zestaw most={most} />, kartaZestawu, 'zestaw'), portal(<Polka most={most} swiatlo={mysz} />, $('#akcesoria'), 'polka'), portal(<WKoszyku most={most} />, $('#koszyk'), 'koszyk'), portal(<WPodgladzie most={most} />, $('#caly-towar'), 'towar'));
   if (!cicho) portale.push(portal(<><ClickSpark ref={r => { iskra.mala = r; }} sparkColor={['#fff', '#fff3e4', '#8df4ff']} shape="streak" sparkCount={11} sparkSize={15} sparkRadius={46} sparkWidth={2.4} duration={560} randomness={.35} style={NAD} /><ClickSpark ref={r => { iskra.duza = r; }} sparkColor={['#fff', '#8df4ff', '#ffd9a0', '#38fdf6']} shape="star" sparkCount={22} sparkSize={19} sparkRadius={118} duration={1050} randomness={.6} gravity={.35} ring style={NAD} /></>, nowy('iskry'), 'iskry'));
   portale.push(<Lupa key="lupa" gdzie={$('#w-pamiec .kadr')} />);
   try { const korzen = createRoot(nowy('wyspy')); flushSync(() => korzen.render(portale)); } catch (e) { console.error(e); cofnij.reverse().forEach(f => f()); }

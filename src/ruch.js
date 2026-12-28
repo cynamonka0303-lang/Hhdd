@@ -16,7 +16,7 @@ const ZASLONA = 'inset(0% 0% 100% 0% round 16px)', OTWARTA = 'inset(0% 0% 0% 0% 
 export class Ruch {
   constructor({ $, $$, sekcje, cicho, dotyk, budz }) {
     Object.assign(this, { $, $$, sekcje, cicho, dotyk, budz, wid: new Set(), trig: [], wolno: false, runda: 0, byl: false });
-    if (cicho) ustaw({ widziane: sekcje.map((_, i) => i) }); else { gsap.set($$('.miara'), { '--k': 0, '--g': 0 }); gsap.set($$('.widget .kadr'), { clipPath: ZASLONA }); }
+    if (cicho) ustaw({ widziane: sekcje.map((_, i) => i) }); else { gsap.set($$('.miara'), { '--k': 0, '--g': 0 }); gsap.set($$('.widget .kadr'), { clipPath: ZASLONA }); this.polka(); }
   }
 
   /* karty wjeżdżają i odjeżdżają jak na bębnie obiektywu; na ekranach dotykowych przewija je sam palec, bez poprawiania w skrypcie */
@@ -41,6 +41,28 @@ export class Ruch {
     if (!this.io) { this.io = new IntersectionObserver(z => z.forEach(e => { if (!e.isIntersecting) return; this.io.unobserve(e.target); gsap.fromTo(this.$('.kadr', e.target), { clipPath: ZASLONA }, { clipPath: OTWARTA, duration: .85, delay: .1, ease: 'power3.inOut', clearProps: 'clipPath' }); }), { threshold: .3 }); this.$$('.widget').forEach(w => this.io.observe(w)); }
     if (!poIntro) return; const s = this.sekcje[0], L = this.$('.lewa', s), e = getComputedStyle(L).display === 'contents' ? this.$('.karta', s) : L;
     gsap.fromTo(e, { ...BEBEN, rotationX: this.dotyk ? 0 : -44, y: this.dotyk ? 120 : 90, z: this.dotyk ? 0 : -160 }, { rotationX: 0, y: 0, z: 0, duration: 1.3, ease: 'power4.out', clearProps: 'transform' });
+  }
+
+  /* koniec intro: złapane światło wylatuje łukiem z obiektywu, ciągnie za sobą ogon i wpada w guzik „Kup”.
+     Guzik jest mierzony w każdej klatce, więc światło trafia też wtedy, gdy ktoś już zaczął przewijać */
+  zlap(x, y, guzik) {
+    const gdzie = () => { const r = guzik.getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2, jest: r.width > 0 && r.top > 0 && r.bottom < innerHeight + 8 }; };
+    if (this.cicho || !guzik || !gdzie().jest) return;
+    const [kula, ogon] = ['promyk', 'promyk-ogon'].map(k => { const e = document.createElement('i'); e.className = k; document.body.append(e); return e; }), s = { u: 0, a: 0, z: .2 }, LOT = .2, CEL = 1.1, puste = { clearProps: 'transform,boxShadow,transition' };
+    const tl = gsap.timeline({ onComplete: () => { kula.remove(); ogon.remove(); }, onUpdate: () => {
+      const g = gdzie(); if (!g.jest) { tl.kill(); kula.remove(); ogon.remove(); return void gsap.set(guzik, puste); }
+      const kx = x + (g.x - x) * .25, ky = Math.min(y, g.y) - 30 - Math.hypot(g.x - x, g.y - y) * .2, P = u => [(1 - u) ** 2 * x + 2 * u * (1 - u) * kx + u * u * g.x, (1 - u) ** 2 * y + 2 * u * (1 - u) * ky + u * u * g.y], [a, b] = P(s.u), [c, d] = P(Math.max(0, s.u - .2));
+      kula.style.cssText = `transform:translate(${a}px,${b}px) scale(${s.z});opacity:${s.a}`; ogon.style.cssText = `transform:translate(${a}px,${b}px) rotate(${Math.atan2(b - d, a - c)}rad) scaleX(${Math.hypot(a - c, b - d) / 100});opacity:${s.a}`;
+    } });
+    tl.to(s, { a: 1, z: 1, duration: .3, ease: 'back.out(2)' }, 0).to(s, { u: 1, duration: CEL - LOT, ease: 'power2.in' }, LOT).to(s, { a: 0, z: 2.8, duration: .45, ease: 'power2.out' }, CEL).call(() => { const g = gdzie(); iskry(g.x, g.y, false); }, null, CEL)
+      .set(guzik, { transition: 'none' }, 0).fromTo(guzik, { scale: 1 }, { scale: 1.1, duration: .12, ease: 'power2.out', immediateRender: false }, CEL).to(guzik, { scale: 1, duration: 1, ease: 'elastic.out(1, .38)' }, CEL + .12)
+      .fromTo(guzik, { boxShadow: '0 0 0 0px rgba(200,250,255,.95)' }, { boxShadow: '0 0 0 28px rgba(141,244,255,0)', duration: 1.1, ease: 'power2.out', immediateRender: false }, CEL).set(guzik, puste, CEL + 1.14);
+  }
+
+  /* półka: nad każdą rzeczą zapala się lampa studyjna, kiedy do niej dojedziesz */
+  polka() {
+    const p = this.$('#akcesoria'), t = this.$$('.towar', p); if (!t.length || !('IntersectionObserver' in window)) return; p.classList.add('gasnie');
+    const io = new IntersectionObserver(z => { z.filter(e => e.isIntersecting).forEach((e, i) => { io.unobserve(e.target); e.target.style.setProperty('--zw', i * .13 + 's'); e.target.classList.add('swieci'); }); }, { threshold: .32 }); t.forEach(e => io.observe(e));
   }
 
   /* zdjęcie: iskry spod palca, drgnięcie korpusu, błysk */

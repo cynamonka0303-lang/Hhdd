@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <title>Aparat fot 24</title>
-<meta name="claude:search" content="Interaktywna strona fikcyjnego aparatu fot 24 po polsku. Przewijanie prowadzi kamerę 3D przez dwanaście rozdziałów: korpus, spust, odchylany ekran, obiektyw, kartę pamięci, 121 części wnętrza i matrycę. Można złapać kroplę w locie, zajrzeć do środka obiektywu i obejrzeć aparat z każdej strony.">
-<meta name="description" content="fot 24: aparat, który możesz rozebrać na części samym przewijaniem.">
+<meta name="claude:search" content="Interaktywna strona i sklep pokazowy fikcyjnego aparatu fot 24 po polsku. Przewijanie prowadzi kamerę 3D przez dwanaście rozdziałów: korpus, spust, odchylany ekran, obiektyw, kartę pamięci, 121 części wnętrza i matrycę. Na końcu można złożyć zestaw na modelu 3D, dobrać osiem akcesoriów, włożyć je do koszyka i przejść przez dostawę i płatność na próbę.">
+<meta name="description" content="fot 24: aparat, który rozbierzesz na części samym przewijaniem. Złóż swój zestaw z obiektywem i akcesoriami i obejrzyj go w 3D.">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#f35b08">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23ff5a0a'/%3E%3Ccircle cx='16' cy='16' r='9.5' fill='%23071318'/%3E%3Ccircle cx='16' cy='16' r='5.5' fill='%2338d6ee'/%3E%3C/svg%3E">
@@ -12,20 +12,25 @@
 </head>
 <body>
 <a class="skok" href="#tresc">Przejdź do treści</a>
+<a class="skok" href="#sklep">Przejdź do sklepu</a>
 <canvas id="scena" aria-hidden="true"></canvas>
 
 <header class="gora">
   <a class="logo" href="#aparat" aria-label="fot, na początek">fot</a>
   <p class="motto">studium<br>widzenia</p>
-  <nav class="menu" aria-label="Główna">
-    <div id="spis"></div>
-    <ul id="menu-lista">
-      <li><a href="#aparat">Aparat</a></li>
-      <li><a href="#wnetrze">Wnętrze</a></li>
-      <li><button type="button" id="otworz-dane">Dane techniczne</button></li>
-      <li><button type="button" id="otworz-caly" class="obrys">Cały obraz <svg class="ik"><use href="#i-ukos"/></svg></button></li>
-    </ul>
-  </nav>
+  <div class="prawa">
+    <nav class="menu" aria-label="Główna">
+      <div id="spis"></div>
+      <ul id="menu-lista">
+        <li><a href="#aparat">Aparat</a></li>
+        <li><a href="#wnetrze">Wnętrze</a></li>
+        <li><a href="#akcesoria">Akcesoria</a></li>
+        <li><button type="button" id="otworz-dane" data-dane>Dane techniczne</button></li>
+        <li><button type="button" id="otworz-caly" class="obrys">Cały obraz <svg class="ik"><use href="#i-ukos"/></svg></button></li>
+      </ul>
+    </nav>
+    <div class="kasa"><a class="kup" href="#sklep">Kup</a><button type="button" class="do-koszyka" id="otworz-koszyk" aria-label="Koszyk"><svg class="ik" aria-hidden="true"><use href="#i-koszyk"/></svg><span id="koszyk-ile" aria-hidden="true"></span></button></div>
+  </div>
 </header>
 
 <nav class="szyna" aria-label="Rozdziały"><ol id="szyna"></ol></nav>
@@ -35,15 +40,15 @@
     <div class="lewa"><div class="tk"><div class="karta">
       <p class="nad">fot 24</p>
       <h1><span class="duzy">Każdy detal.</span> <em>Jedno spojrzenie.</em></h1>
-      <p class="opis">Aparat dla tych, którzy widzą po swojemu. Przewijaj i zobacz, z czego powstaje zdjęcie.</p>
-      <button class="guzik" type="button" data-idz="1"><span>Poznaj aparat</span> <svg class="ik"><use href="#i-dol"/></svg></button>
+      <p class="opis">Aparat dla tych, którzy widzą po swojemu. Złóż zestaw i obejrzyj go z każdej strony, zanim kupisz.</p>
+      <div class="rzad"><a class="guzik pelny" id="kup-od" href="#sklep"><span>Kup od 3 299 zł</span></a><button class="guzik" type="button" data-idz="1">Zobacz z bliska <svg class="ik"><use href="#i-dol"/></svg></button></div>
       <p class="miara"><strong>24</strong> <span>megapiksele</span></p>
     </div></div></div>
   </section>
 
   <section class="rozdz" id="podpis" data-n="Podpis" data-d="1.1">
     <div class="lewa"><div class="tk"><div class="karta">
-      <p class="nad">01 / Podpis w świetle</p>
+      <p class="nad">02 / Podpis w świetle</p>
       <h2><span class="duzy">Podpis.</span> <em>I punkt widzenia.</em></h2>
       <p class="opis">Pod każdym zdjęciem w gazecie stoi skrót „fot.” i czyjeś nazwisko. Ten aparat wziął od niego nazwę. Nazwisko zostawiamy Tobie.</p>
       <p class="miara"><strong>fot.</strong> <span>czyli kto to zobaczył</span></p>
@@ -52,7 +57,7 @@
 
   <section class="rozdz" id="model" data-n="fot 24" data-d="1.05">
     <div class="lewa"><div class="tk"><div class="karta">
-      <p class="nad">02 / Poznaj fot 24</p>
+      <p class="nad">03 / Poznaj fot 24</p>
       <h2><span class="duzy">Zrobiony</span> <em>do zdjęć.</em></h2>
       <p class="opis">Spust, dwa pokrętła i kilka przycisków leżą tam, gdzie same kładą się palce. Możesz ustawić wszystko, nie odrywając oka od wizjera.</p>
       <p class="miara"><strong>640 g</strong> <span>korpus z akumulatorem</span></p>
@@ -61,7 +66,7 @@
 
   <section class="rozdz" id="spust" data-n="Spust" data-d="1.7">
     <div class="lewa"><div class="tk"><div class="karta">
-      <p class="nad">03 / Ta chwila należy do Ciebie</p>
+      <p class="nad">04 / Ta chwila należy do Ciebie</p>
       <h2><span class="duzy">Jeden dotyk.</span> <em>Jedna chwila.</em></h2>
       <p class="opis">Wciśnij do połowy, a aparat ustawi ostrość i zmierzy światło. Dociśnij do końca, a chwila zostaje.</p>
       <button class="guzik" type="button" id="pod-spust" aria-pressed="false"><span>Zajrzyj pod spust</span> <svg class="ik"><use href="#i-ukos"/></svg></button>
@@ -76,7 +81,7 @@
 
   <section class="rozdz" id="kat" data-n="Inny kąt" data-d="1.9">
     <div class="lewa"><div class="tk"><div class="karta">
-      <p class="nad">04 / Zmień punkt widzenia</p>
+      <p class="nad">05 / Zmień punkt widzenia</p>
       <h2><span class="duzy">Otwórz</span> <em>nowy kąt.</em></h2>
       <p class="opis">Odchyl ekran i poszukaj innego kadru: znad głowy, z poziomu trawy albo zza rogu.</p>
       <div class="rzad"><button class="guzik" type="button" id="b-kadr">Zmień kadr <svg class="ik"><use href="#i-ukos"/></svg></button><button class="guzik" type="button" id="b-obrot" aria-pressed="false">Obróć ekran</button></div>
@@ -86,7 +91,7 @@
 
   <section class="rozdz" id="optyka" data-n="Optyka" data-d="1.8">
     <div class="lewa"><div class="tk"><div class="karta">
-      <p class="nad">05 / Idź za światłem</p>
+      <p class="nad">06 / Idź za światłem</p>
       <h2><span class="duzy">Zupełnie nowa</span> <em>perspektywa.</em></h2>
       <p class="opis">Od całej panoramy po szczyt na drugim brzegu. Ty kręcisz pierścieniem, a stabilizator pilnuje, żeby nic nie drgnęło.</p>
       <button class="guzik" type="button" id="b-srodek" aria-pressed="false"><span>Zajrzyj do środka</span> <svg class="ik"><use href="#i-ukos"/></svg></button>
@@ -101,7 +106,7 @@
 
   <section class="rozdz" id="karta" data-n="Karta" data-d="1.3">
     <div class="lewa"><div class="tk"><div class="karta">
-      <p class="nad">06 / Zabierz chwilę ze sobą</p>
+      <p class="nad">07 / Zabierz chwilę ze sobą</p>
       <h2><span class="duzy">Mała karta.</span> <em>Cała historia.</em></h2>
       <p class="opis">Waży dwa gramy, a mieści mniej więcej 2500 zdjęć. Jedna długa podróż albo cały pierwszy rok dziecka.</p>
       <button class="guzik" type="button" id="b-karta" aria-pressed="true"><span>Wsuń kartę</span> <svg class="ik"><use href="#i-ukos"/></svg></button>
@@ -111,7 +116,7 @@
 
   <section class="rozdz" id="wnetrze" data-n="Wnętrze" data-d="2">
     <div class="lewa"><div class="tk"><div class="karta">
-      <p class="nad">07 / Piękno w szczegółach</p>
+      <p class="nad">08 / Piękno w szczegółach</p>
       <h2><span class="duzy">Niezwykły</span> <em>od środka.</em></h2>
       <p class="opis">Dotknij dowolnej części, a powie Ci, jak się nazywa i po co tu jest.</p>
       <button class="guzik" type="button" id="b-lista">Wszystkie części <svg class="ik"><use href="#i-ukos"/></svg></button>
@@ -121,7 +126,7 @@
 
   <section class="rozdz" id="matryca" data-n="Matryca" data-d="1.9">
     <div class="lewa"><div class="tk"><div class="karta">
-      <p class="nad">08 / W samym sercu</p>
+      <p class="nad">09 / W samym sercu</p>
       <h2><span class="duzy">Światło staje się</span> <em>obrazem.</em></h2>
       <p class="opis">Każdy z 24 milionów punktów widzi tylko jeden kolor: czerwony, zielony albo niebieski. Resztę aparat dopowiada, patrząc na sąsiadów.</p>
       <button class="guzik" type="button" id="b-mozaika" aria-pressed="false"><span>Pokaż punkty na matrycy</span> <svg class="ik"><use href="#i-ukos"/></svg></button>
@@ -136,7 +141,7 @@
 
   <section class="rozdz" id="pamiec" data-n="Pamięć" data-d="1.8">
     <div class="lewa"><div class="tk"><div class="karta">
-      <p class="nad">09 / Chwile, które zostają</p>
+      <p class="nad">10 / Chwile, które zostają</p>
       <h2><span class="duzy">Ułamek sekundy,</span> <em>który zostaje.</em></h2>
       <p class="opis">Zdjęcie powstaje w jedną pięćsetną sekundy. Potem czeka na karcie, aż ktoś do niego wróci.</p>
       <p class="miara"><strong>1/500</strong> <span>sekundy</span></p>
@@ -150,7 +155,7 @@
 
   <section class="rozdz" id="calosc" data-n="Jeden aparat" data-d="1.3">
     <div class="lewa"><div class="tk"><div class="karta">
-      <p class="nad">10 / Więcej niż suma części</p>
+      <p class="nad">11 / Więcej niż suma części</p>
       <h2><span class="duzy">Wszystkie części.</span> <em>Twój obraz.</em></h2>
       <p class="opis">Każda warstwa wraca na swoje miejsce. Znów trzymasz jeden aparat, gotowy na to, co za chwilę zobaczysz.</p>
       <button class="guzik" type="button" data-idz="11">Przewijaj dalej <svg class="ik"><use href="#i-dol"/></svg></button>
@@ -161,6 +166,18 @@
   <section class="rozdz final" id="ty" data-n="Teraz Ty" data-d="2.2">
     <h2 class="ukryte">fot. Ty</h2>
     <div class="podpisz"><label for="nazwisko">fot.</label><input id="nazwisko" type="text" maxlength="28" placeholder="Twoje nazwisko" autocomplete="off" spellcheck="false" enterkeyhint="done"><p class="podpis-stan" role="status"></p></div>
+  </section>
+
+  <section class="sklep" id="sklep" aria-labelledby="sklep-t">
+    <div class="zestaw" id="zestaw">
+      <div class="karta"></div>
+      <p class="obroc" aria-hidden="true"><svg class="ik"><use href="#i-obroc"/></svg>Przeciągnij aparat, żeby go obrócić</p>
+    </div>
+    <div class="polka" id="akcesoria"></div>
+    <footer class="stopka">
+      <p><b>To sklep pokazowy.</b> fot 24 jest projektem koncepcyjnym. Możesz złożyć zestaw i przejść całe zamówienie, ale nikt nie pobierze pieniędzy i niczego nie wyślemy.</p>
+      <p class="stopka-linki"><a href="#aparat">Na początek</a><button type="button" data-dane>Dane techniczne</button></p>
+    </footer>
   </section>
 </main>
 
@@ -173,12 +190,16 @@
 <i class="cel" id="cel" hidden></i>
 <figure class="z-podpisem" id="odbitka" hidden><img alt=""></figure>
 <div class="etykieta" id="etykieta" hidden><svg class="ik"><use href="#i-plus"/></svg><p><b></b><span></span></p></div>
+<p class="ukryte" id="powiedz" role="status"></p>
 
 <div class="caly" id="caly" role="dialog" aria-modal="true" aria-label="Cały obraz: aparat z każdej strony" hidden>
   <button type="button" class="guzik" id="zamknij-caly">Zamknij <svg class="ik"><use href="#i-x"/></svg></button>
-  <p class="caly-opis">Przeciągnij, żeby obrócić. Dotknij części, żeby poznać jej nazwę.</p>
+  <p class="caly-opis">Przeciągnij, żeby obrócić.<span> Dotknij części, żeby poznać jej nazwę.</span></p>
   <div class="caly-dol"><label for="s-rozloz">Złożony</label><input type="range" id="s-rozloz" min="0" max="100" value="0" aria-label="Rozłóż aparat na części"><span aria-hidden="true">Rozłożony</span></div>
+  <div class="caly-towar" id="caly-towar"></div>
 </div>
+
+<dialog class="panel panel-koszyk" id="koszyk" data-lenis-prevent aria-labelledby="koszyk-t"></dialog>
 
 <dialog class="panel" id="dane" data-lenis-prevent aria-labelledby="dane-t">
   <div class="panel-gora"><h2 id="dane-t" class="duzy">Dane techniczne</h2><button type="button" class="okragly" data-zamknij aria-label="Zamknij"><svg class="ik"><use href="#i-x"/></svg></button></div>
@@ -196,7 +217,7 @@
     <div><dt>Wymiary</dt><dd>148 × 104 × 88 mm bez obiektywu</dd></div>
     <div><dt>Waga</dt><dd>640 g z akumulatorem i kartą</dd></div>
   </dl>
-  <p class="drobne">fot 24 to projekt koncepcyjny i nie da się go kupić. Parametry są przykładowe, a zdjęcia na tej stronie to rendery 3D zrobione specjalnie dla niej.</p>
+  <p class="drobne">fot 24 to projekt koncepcyjny, a sklep na tej stronie jest pokazowy. Parametry są przykładowe, a zdjęcia to rendery 3D zrobione specjalnie dla niej.</p>
 </dialog>
 
 <dialog class="panel" id="lista" data-lenis-prevent aria-labelledby="lista-t">
@@ -205,16 +226,38 @@
   <div id="lista-tresc"></div>
 </dialog>
 
-<div id="intro"><canvas></canvas><i class="kropka"></i><button type="button" id="pomin" hidden>Pomiń intro</button></div>
+<div id="intro">
+  <div class="i-czeka" aria-hidden="true"><svg viewBox="-50 -50 100 100"><path d="M15 0-6.9 45.5"/><path d="M15 0-6.9 45.5" transform="rotate(51.43)"/><path d="M15 0-6.9 45.5" transform="rotate(102.86)"/><path d="M15 0-6.9 45.5" transform="rotate(154.29)"/><path d="M15 0-6.9 45.5" transform="rotate(205.71)"/><path d="M15 0-6.9 45.5" transform="rotate(257.14)"/><path d="M15 0-6.9 45.5" transform="rotate(308.57)"/></svg></div>
+  <canvas></canvas>
+  <p class="i-linia" aria-hidden="true"><span><i>Światło</i></span> <span><i>ucieka.</i></span></p>
+  <p class="i-linia" aria-hidden="true">Złap je.</p>
+  <b class="i-cel"></b>
+  <button type="button" id="pomin" hidden>Pomiń intro</button>
+</div>
 <noscript><style>#intro{display:none}</style></noscript>
 
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
   <symbol id="i-ukos" viewBox="0 0 16 16"><path d="M4 12 12 4M5.5 4H12v6.5"/></symbol>
   <symbol id="i-dol" viewBox="0 0 16 16"><path d="M8 2.5v11M3.8 9.4 8 13.5l4.2-4.1"/></symbol>
   <symbol id="i-plus" viewBox="0 0 16 16"><path d="M8 3v10M3 8h10"/></symbol>
+  <symbol id="i-minus" viewBox="0 0 16 16"><path d="M3 8h10"/></symbol>
   <symbol id="i-x" viewBox="0 0 16 16"><path d="m4 4 8 8M12 4l-8 8"/></symbol>
+  <symbol id="i-ok" viewBox="0 0 16 16"><path d="m2.8 8.6 3.4 3.4 7-7.4"/></symbol>
+  <symbol id="i-lewo" viewBox="0 0 16 16"><path d="M13.5 8h-11M6.7 3.8 2.5 8l4.2 4.2"/></symbol>
   <symbol id="i-od-nowa" viewBox="0 0 16 16"><path d="M13 8a5 5 0 1 1-1.6-3.7M13 2v3h-3"/></symbol>
   <symbol id="i-kadr" viewBox="0 0 16 16"><path d="M2.5 5.5v-3h3M10.5 2.5h3v3M13.5 10.5v3h-3M5.5 13.5h-3v-3"/></symbol>
+  <symbol id="i-obroc" viewBox="0 0 16 16"><path d="M10.6 11c2.2-.5 3.7-1.6 3.7-3 0-1.9-2.8-3.4-6.3-3.4S1.7 6.1 1.7 8c0 1.7 2.2 3.1 5.3 3.35M5.3 9.3 7.2 11.4 5.1 13.2"/></symbol>
+  <symbol id="i-koszyk" viewBox="0 0 16 16"><path d="M2.9 5.5h10.2l-.8 8.2H3.7zM5.6 7.4V4.7a2.4 2.4 0 0 1 4.8 0v2.7"/></symbol>
+  <symbol id="i-kosz" viewBox="0 0 16 16"><path d="M2.8 4.5h10.4M6.2 4.5V2.9h3.6v1.6M4.2 4.5l.6 8.7h6.4l.6-8.7M6.9 7.2v3.5M9.1 7.2v3.5"/></symbol>
+  <symbol id="i-telefon" viewBox="0 0 16 16"><path d="M6 1.8h4a1.5 1.5 0 0 1 1.5 1.5v9.4a1.5 1.5 0 0 1-1.5 1.5H6a1.5 1.5 0 0 1-1.5-1.5V3.3A1.5 1.5 0 0 1 6 1.8M7.2 11.9h1.6"/></symbol>
+  <symbol id="i-karta" viewBox="0 0 16 16"><path d="M3.2 3.4h9.6a1.4 1.4 0 0 1 1.4 1.4v6.4a1.4 1.4 0 0 1-1.4 1.4H3.2a1.4 1.4 0 0 1-1.4-1.4V4.8a1.4 1.4 0 0 1 1.4-1.4M1.8 6.6h12.4M4.4 10h2.4"/></symbol>
+  <symbol id="i-zblizeniowa" viewBox="0 0 16 16"><path d="M4 10.4a4.8 4.8 0 0 0 0-4.8M6.9 12a8 8 0 0 0 0-8M9.8 13.6a11.2 11.2 0 0 0 0-11.2"/></symbol>
+  <symbol id="i-bank" viewBox="0 0 16 16"><path d="M2.2 6.3 8 2.6l5.8 3.7zM4.2 8.3v3.2M8 8.3v3.2M11.8 8.3v3.2M2.4 13.5h11.2"/></symbol>
+  <symbol id="i-portfel" viewBox="0 0 16 16"><path d="M2.2 4v8.1a1.4 1.4 0 0 0 1.4 1.4h8.9a1.2 1.2 0 0 0 1.2-1.2V6.5a1.2 1.2 0 0 0-1.2-1.2h-9A1.3 1.3 0 0 1 2.2 4a1.3 1.3 0 0 1 1.3-1.3h7.7M10.9 9.4h.2"/></symbol>
+  <symbol id="i-dlon" viewBox="0 0 16 16"><path d="M9.4 1.9a2.7 2.7 0 1 1 0 5.4 2.7 2.7 0 0 1 0-5.4M1.8 10h2.7l2.6 1.3h2.5a1 1 0 0 1 0 2H6.3M10.4 12.6l2.9-1.9a1 1 0 0 1 1.1 1.7l-3.9 2.2H5l-3.2-1.3"/></symbol>
+  <symbol id="i-automat" viewBox="0 0 16 16"><path d="M3.5 2.2h9a1.3 1.3 0 0 1 1.3 1.3v9a1.3 1.3 0 0 1-1.3 1.3h-9a1.3 1.3 0 0 1-1.3-1.3v-9a1.3 1.3 0 0 1 1.3-1.3M8 2.2v11.6M2.2 8H8M8 6h5.8M8 10h5.8"/></symbol>
+  <symbol id="i-dom" viewBox="0 0 16 16"><path d="M2.3 7.7 8 2.6l5.7 5.1M4 6.6v6.9h8V6.6M6.7 13.5V9.9h2.6v3.6"/></symbol>
+  <symbol id="i-pinezka" viewBox="0 0 16 16"><path d="M8 14.2s4.6-4.2 4.6-7.6a4.6 4.6 0 0 0-9.2 0c0 3.4 4.6 7.6 4.6 7.6M8 8.3a1.7 1.7 0 1 0 0-3.4 1.7 1.7 0 0 0 0 3.4"/></symbol>
 </defs></svg>
 <script>/*SKRYPT*/</script>
 </body>
