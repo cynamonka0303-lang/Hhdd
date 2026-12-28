@@ -12,6 +12,7 @@ const M = {
   accent: [lin(0xff4a08), .30, 0, 0, 0, .10], glass: [[.4, .8, .9], .02, 0, 0, 0, 0], prism: [[.5, .9, 1], .02, 0, 0, 0, 0], mirror: [[.86, .92, .94], .025, 1, 0, 0, 0], kapton: [[.55, .12, .008], .26, 0, 0, 0, 0],
   white: [[.62, .66, .66], .42, 0, 0, 0, 0], grey: [[.075, .08, .085], .45, 0, 0, 0, 0], label: [lin(0x18b4dc), .36, 0, 0, 0, .06], screen: [[.002, .003, .004], .05, 0, 0, 0, 0], lcd: [[.3, .4, .38], .22, 0, 0, 0, 0],
   sensor: [[.01, .01, .02], .06, 0, 0, 0, 0], black: [[.0045, .005, .0055], .46, 0, 0, 0, 0], amber: [[.9, .16, .01], .08, 0, 0, 0, .35], battery: [[.030, .033, .038], .42, 0, 2, .2, 0],
+  rubber2: [[.0095, .010, .0105], .54, 0, 2, .30, 0], chrome2: [[.80, .86, .88], .17, 1, 0, 0, .10],
 };
 const VERT = /* glsl */`
 in vec4 aPos; in vec4 aNor; uniform highp sampler2D uParts; uniform mat3 uR; uniform vec3 uP;
@@ -20,7 +21,7 @@ ${WSPOLNE}
 void main(){
   int id = int(aPos.w + 0.5); vec4 q = texelFetch(uParts, ivec2(0, id), 0), t = texelFetch(uParts, ivec2(1, id), 0); vX = texelFetch(uParts, ivec2(2, id), 0); vQ = q; vM = int(aNor.z + 0.5);
   vL = aPos.xyz / 64.0; vLN = oct(aNor.xy / 2047.0); vB = qrot(q, vL * t.w) + t.xyz; vP = uR * vB + uP; vN = uR * qrot(q, vLN);
-  float a = floor(aNor.w / 32.0); vAO = vec2(a, aNor.w - a * 32.0) / 31.0; gl_Position = projectionMatrix * vec4(vP, 1.0);
+  float o = aNor.w + 32768.0, a = floor(o / 256.0); vAO = vec2(a, o - a * 256.0) / 255.0; gl_Position = projectionMatrix * vec4(vP, 1.0);
 }`;
 const WYTNIJ = /* glsl */`
 #ifdef WYTNIJ
@@ -32,7 +33,7 @@ const WYTNIJ = /* glsl */`
 const FRAG = /* glsl */`
 precision highp float; precision highp int;
 in vec3 vP; in vec3 vN; in vec3 vL; in vec3 vLN; in vec3 vB; in vec2 vAO; flat in int vM; flat in vec4 vQ; flat in vec4 vX; out vec4 kolor;
-uniform mat3 uR; uniform samplerCube uEnv; uniform vec4 uA[28]; uniform vec4 uB[28]; uniform sampler2D uFak, uDruk, uLcd, uEkA, uEkB; uniform vec4 uEk; uniform vec4 uMat; uniform float uExp; uniform vec4 uCut, uWipe; uniform float uCzas;
+uniform mat3 uR; uniform samplerCube uEnv; uniform vec4 uA[40]; uniform vec4 uB[40]; uniform sampler2D uFak, uDruk, uLcd, uEkA, uEkB; uniform vec4 uEk; uniform vec4 uMat; uniform float uExp; uniform vec4 uCut, uWipe; uniform float uCzas;
 ${WSPOLNE}${TON}
 float mip(float r){ return 5.0 * r * (2.0 - r); }
 vec4 pr(sampler2D s, vec2 uv, vec2 a, vec2 b){ return textureGrad(s, uv, a, b); }
@@ -54,8 +55,8 @@ void main(){
     vec3 d = pr(uDruk, uv / 46.0, a / 46.0, b / 46.0).rgb; baza = mix(baza, vec3(0.010, 0.19, 0.075), min(1.0, d.r * 1.35)); baza = mix(baza, vec3(0.95, 0.60, 0.16), d.g); met = mix(met, 1.0, d.g); r = mix(r, 0.26, d.g); baza = mix(baza, vec3(0.62, 0.78, 0.74), d.b * 0.85);
   }
   if (vM == ${'ID_EKRAN'}) {
-    vec2 uv = vec2((vL.x + 38.0) / 63.2 + 0.5, vL.y / 42.4 + 0.5); vec3 a = texture(uEkA, uv).rgb, b = texture(uEkB, uv).rgb; swiec = mix(a, b, uEk.x) * uEk.y; ao = 1.0;
-  } else if (vM == ${'ID_LCD'}) { baza = texture(uLcd, vec2(0.5 - vL.x / 33.2, vL.z / 17.6 + 0.5)).rgb; swiec = baza * 0.42; baza *= 0.6; r = 0.10;
+    vec2 uv = vec2((vL.x + 38.0) / 63.6 + 0.5, vL.y / 42.6 + 0.5); vec3 a = texture(uEkA, uv).rgb, b = texture(uEkB, uv).rgb; swiec = mix(a, b, uEk.x) * uEk.y; ao = 1.0;
+  } else if (vM == ${'ID_LCD'}) { baza = texture(uLcd, vec2(0.5 - vL.x / 29.96, vL.z / 17.56 + 0.5)).rgb; swiec = baza * 0.42; baza *= 0.6; r = 0.10;
   } else if (vM == ${'ID_MATRYCA'}) {
     vec2 uv = vec2(vL.x / 32.8 + 0.5, vL.y / 22.8 + 0.5); vec3 H = normalize(V + normalize(vec3(-0.45, 0.62, 0.62))); vec3 T = uR * qrot(vQ, vec3(1.0, 0.0, 0.0)), Bt = uR * qrot(vQ, vec3(0.0, 1.0, 0.0));
     float s1 = dot(H, T), s2 = dot(H, Bt); vec3 tecza = widmo(0.60 + s1 * 1.5 + s2 * 0.55 + (uv.x - 0.5) * 0.30 - (uv.y - 0.5) * 0.18); float moc = exp(-3.0 * dot(vec2(s1, s2), vec2(s1, s2)));
@@ -119,7 +120,7 @@ export class Aparat {
     const pm = new PMREMGenerator(r), es = new Scene(); es.add(new Mesh(new SphereGeometry(50, 48, 32), new ShaderMaterial({ side: BackSide, depthWrite: false, vertexShader: 'varying vec3 d; void main(){ d = position; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }', fragmentShader: `varying vec3 d; ${SWIATLO} void main(){ gl_FragColor = vec4(studio(normalize(d)), 1.0); }` })));
     this.env = pm.fromScene(es, 0.012, .1, 100, { size: 256 }); pm.dispose();
     const id = k => model.mats.indexOf(k), wst = s => s.replace('ID_EKRAN', id('screen')).replace('ID_LCD', id('lcd')).replace('ID_MATRYCA', id('sensor'));
-    const uA = [], uB = []; for (let i = 0; i < 28; i++) { const m = M[model.mats[i]] || M.plastic; uA.push(new Vector4(...m[0], m[1])); uB.push(new Vector4(m[2], m[3], m[4], m[5])); }
+    const uA = [], uB = []; for (let i = 0; i < 40; i++) { const m = M[model.mats[i]] || M.plastic; uA.push(new Vector4(...m[0], m[1])); uB.push(new Vector4(m[2], m[3], m[4], m[5])); }
     this.lcd = gorny();
     this.u = { uParts: { value: t }, uR: { value: new Matrix3() }, uP: { value: new Vector3(0, 0, -500) }, uEnv: { value: this.env.texture }, uA: { value: uA }, uB: { value: uB }, uFak: { value: faktura() }, uDruk: { value: druk() }, uLcd: { value: this.lcd }, uEkA: { value: null }, uEkB: { value: null }, uEk: { value: new Vector4(0, 1.1, 0, 0) }, uMat: { value: new Vector4() }, uExp: { value: 1.0 }, uCut: { value: new Vector4(0, 0, 17, 0) }, uWipe: { value: new Vector4(999, 0, 0, 0) }, uCzas: { value: 0 }, uBlask: { value: 1 }, uPow: { value: POW.map(p => new Vector4(p[0], p[1], p[2], 0)) }, uPok: { value: POW.map(p => new Vector4(...p[3], p[4])) } };
     const baza = { glslVersion: GLSL3, uniforms: this.u, vertexShader: VERT }, mie = { transparent: true, depthWrite: false, blending: CustomBlending, blendEquation: AddEquation, blendSrc: OneFactor, blendDst: OneMinusSrcAlphaFactor };
